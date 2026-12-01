@@ -1,10 +1,35 @@
 import type { Match, SideKey } from '../../domain/types';
 import { emptyLineup } from '../../domain/rules';
-import { useTeams } from '../../hooks';
+import { useChampionships, useTeams } from '../../hooks';
 import type { UpdateMatch } from '../MatchPage';
 
 export default function InfoTab({ match, update }: { match: Match; update: UpdateMatch }) {
-  const teams = useTeams() ?? [];
+  const allTeams = useTeams() ?? [];
+  const championships = useChampionships() ?? [];
+  const champ = championships.find((c) => c.id === match.championshipId);
+  // solo le squadre del campionato (e del girone, se indicato)
+  const teams = allTeams.filter(
+    (t) => t.championshipId === match.championshipId && (!match.girone || !t.girone || t.girone === match.girone),
+  );
+
+  function setChampionship(id: string) {
+    if ((match.A.teamId || match.B.teamId) && !confirm('Cambiando campionato verranno tolte le squadre scelte. Continuare?'))
+      return;
+    const c = championships.find((x) => x.id === id);
+    update((m) => {
+      m.championshipId = id || undefined;
+      if (c?.area) m.faseRegionale = c.area;
+      for (const side of ['A', 'B'] as const) {
+        m[side].teamId = null;
+        m[side].teamName = '';
+        m[side].lineup = emptyLineup();
+      }
+      for (const g of m.games) {
+        delete g.overrideA;
+        delete g.overrideB;
+      }
+    });
+  }
 
   function setTeam(side: SideKey, teamId: string) {
     const s = match[side];
@@ -12,6 +37,7 @@ export default function InfoTab({ match, update }: { match: Match; update: Updat
     if (hasLineup && !confirm('Cambiando squadra la formazione verrà azzerata. Continuare?')) return;
     const team = teams.find((t) => t.id === teamId);
     update((m) => {
+      if (team?.girone && !m.girone) m.girone = team.girone;
       m[side].teamId = team?.id ?? null;
       m[side].teamName = team?.name ?? '';
       m[side].lineup = emptyLineup();
@@ -31,13 +57,24 @@ export default function InfoTab({ match, update }: { match: Match; update: Updat
 
   return (
     <div className="form">
+      <label className="field">
+        <span>Campionato</span>
+        <select value={match.championshipId ?? ''} onChange={(e) => setChampionship(e.target.value)}>
+          <option value="">— scegli —</option>
+          {championships.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} · {c.season}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="grid2">
         <label className="field">
           <span>Data</span>
           <input type="date" value={match.data} onChange={(e) => update((m) => void (m.data = e.target.value))} />
         </label>
         {field('giornata', 'Giornata')}
-        {field('faseRegionale', 'Fase regionale')}
+        {field('faseRegionale', champ && champ.kind !== 'regionale' ? 'Fase' : 'Fase regionale')}
         {field('girone', 'Girone')}
       </div>
 
@@ -71,7 +108,7 @@ export default function InfoTab({ match, update }: { match: Match; update: Updat
       </div>
       {teams.length < 2 && (
         <p className="hint">
-          Servono almeno due squadre: <a href="#/squadre">crea le squadre</a>.
+          Servono almeno due squadre iscritte al campionato: <a href="#/squadre">gestisci le squadre</a>.
         </p>
       )}
       <a className="btn primary block spaced" href={`#/partita/${match.id}/formazioni`}>

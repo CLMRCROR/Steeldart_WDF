@@ -13,9 +13,37 @@ export interface Player {
   deleted?: boolean;
 }
 
+export type ChampionshipKind = 'regionale' | 'nazionale' | 'altro';
+
+/** Come si assegnano i punti in classifica per ogni partita */
+export interface StandingsRules {
+  /** 'vittorie': punti per vittoria/sconfitta; 'punti_partita': somma dei punti del foglio (es. 6–3 → 6) */
+  mode: 'vittorie' | 'punti_partita';
+  win: number;
+  loss: number;
+}
+
+export interface Championship {
+  id: string;
+  name: string;
+  /** Stagione, es. "2027" */
+  season: string;
+  kind: ChampionshipKind;
+  /** Regione o fase, es. "Lombardia" (finisce nel campo "Fase regionale" del foglio) */
+  area: string;
+  /** Gironi previsti, es. ["A", "B"] */
+  gironi: string[];
+  standings: StandingsRules;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
 export interface Team {
   id: string;
   name: string;
+  /** Campionato a cui è iscritta la squadra */
+  championshipId?: string;
+  girone?: string;
   updatedAt: number;
   deleted?: boolean;
 }
@@ -88,6 +116,7 @@ export type MatchStatus = 'formazioni' | 'in_corso' | 'conclusa';
 
 export interface Match {
   id: string;
+  championshipId?: string;
   createdAt: number;
   updatedAt: number;
   faseRegionale: string;

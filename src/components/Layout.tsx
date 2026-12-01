@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useRoute } from '../router';
 
 export function Header({ title, back, actions }: { title: string; back?: string; actions?: ReactNode }) {
   return (
@@ -16,8 +17,36 @@ export function Header({ title, back, actions }: { title: string; back?: string;
   );
 }
 
-export function Page({ children }: { children: ReactNode }) {
-  return <main className="page">{children}</main>;
+const NAV = [
+  ['', 'Partite', '🎯'],
+  ['classifiche', 'Classifiche', '🏆'],
+  ['squadre', 'Squadre', '👥'],
+  ['campionati', 'Campionati', '📋'],
+  ['backup', 'Backup', '💾'],
+] as const;
+
+/** Barra di navigazione in basso, per le sezioni principali */
+export function BottomNav() {
+  const [section = ''] = useRoute();
+  return (
+    <nav className="bottomnav">
+      {NAV.map(([key, label, icon]) => (
+        <a key={key} href={`#/${key}`} className={section === key ? 'active' : ''}>
+          <span aria-hidden>{icon}</span>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function Page({ children, nav = false }: { children: ReactNode; nav?: boolean }) {
+  return (
+    <>
+      <main className={`page ${nav ? 'with-nav' : ''}`}>{children}</main>
+      {nav && <BottomNav />}
+    </>
+  );
 }
 
 export function Empty({ children }: { children: ReactNode }) {

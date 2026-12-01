@@ -1,8 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
-import type { Player, Team } from './domain/types';
+import type { Championship, Player, Team } from './domain/types';
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'it');
+
+export function useChampionships(): Championship[] | undefined {
+  return useLiveQuery(async () =>
+    (await db.championships.toArray())
+      .filter((c) => !c.deleted)
+      .sort((a, b) => b.season.localeCompare(a.season) || a.name.localeCompare(b.name, 'it')),
+  );
+}
+
+export function useChampionship(id: string | undefined) {
+  return useLiveQuery(() => (id ? db.championships.get(id) : undefined), [id]);
+}
 
 export function useTeams(): Team[] | undefined {
   return useLiveQuery(async () => (await db.teams.toArray()).filter((t) => !t.deleted).sort(byName));

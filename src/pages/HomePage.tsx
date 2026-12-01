@@ -1,42 +1,47 @@
 import { createMatch } from '../db';
 import { matchTotals } from '../domain/rules';
-import { useMatches } from '../hooks';
+import { useChampionships, useMatches } from '../hooks';
+import { useState } from 'react';
+import ChampionshipSelect, { rememberedChampionship } from '../components/ChampionshipSelect';
 import { navigate } from '../router';
 import { Empty, Header, Page } from '../components/Layout';
 
 const STATUS_LABEL = { formazioni: 'Formazioni', in_corso: 'In corso', conclusa: 'Conclusa' } as const;
 
 export default function HomePage() {
-  const matches = useMatches();
+  const all = useMatches();
+  const championships = useChampionships();
+  const [champ, setChamp] = useState(rememberedChampionship);
+  const matches = all?.filter((m) => !champ || m.championshipId === champ);
 
   async function nuova() {
-    const id = await createMatch();
+    if (!champ) {
+      alert('Scegli prima il campionato della partita.');
+      return;
+    }
+    const id = await createMatch(champ);
     navigate(`/partita/${id}/dati`);
   }
 
   return (
     <>
-      <Header
-        title="Partite"
-        actions={
+      <Header title="Partite" />
+      <Page nav>
+        {championships && championships.length === 0 ? (
+          <div className="banner">
+            <b>Benvenuto!</b> Per iniziare: <a href="#/campionati">crea il campionato</a>, poi iscrivi le squadre
+            con i giocatori e infine crea la partita. Oppure importa un file dalla sezione{' '}
+            <a href="#/backup">Backup</a>.
+          </div>
+        ) : (
           <>
-            <a className="btn ghost" href="#/squadre">
-              Squadre
-            </a>
-            <a className="btn ghost" href="#/statistiche">
-              Medie
-            </a>
-            <a className="btn ghost" href="#/backup">
-              Backup
-            </a>
+            <ChampionshipSelect value={champ} onChange={setChamp} allowAll />
+            <button className="btn primary block spaced" onClick={nuova} disabled={!champ}>
+              + Nuova partita
+            </button>
           </>
-        }
-      />
-      <Page>
-        <button className="btn primary block" onClick={nuova}>
-          + Nuova partita
-        </button>
-        {matches && matches.length === 0 && <Empty>Nessuna partita. Crea prima le squadre, poi una nuova partita.</Empty>}
+        )}
+        {matches && matches.length === 0 && championships?.length !== 0 && <Empty>Nessuna partita.</Empty>}
         <ul className="list">
           {matches?.map((m) => {
             const t = matchTotals(m);

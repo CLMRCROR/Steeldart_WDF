@@ -1266,3 +1266,101 @@ table.stats tr:last-child td {
     font-size: 7rem;
   }
 }
+
+/* ------------------------------------------------------------ navigazione e classifiche */
+
+.page.with-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+}
+.bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottomnav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.bottomnav a span {
+  font-size: 1.3rem;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.bottomnav a.active {
+  color: var(--blue);
+}
+.bottomnav a.active span {
+  filter: none;
+  opacity: 1;
+}
+.row-link .sub {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+.warn-text {
+  color: #9a6b00;
+  font-weight: 700;
+}
+.hint.small {
+  font-size: 0.8rem;
+  margin: 8px 0;
+}
+.indent {
+  padding-left: 30px;
+}
+.grid3 {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .grid3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .grid2.cols2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.filters .field {
+  margin-bottom: 0;
+}
+fieldset.card .check input[type='radio'] {
+  width: 22px;
+  min-height: 22px;
+}
+table.stats .rank {
+  font-weight: 800;
+  color: var(--muted);
+  width: 28px;
+}
+table.stats .left,
+table.stats .name-h {
+  text-align: left;
+}
+table.stats th.name-h {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+table.stats .name a {
+  color: inherit;
+  text-decoration: none;
+}
+table.stats.standings tbody tr:first-child td {
+  background: #fffbe0;
+}

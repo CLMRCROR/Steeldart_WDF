@@ -40,8 +40,8 @@ export default function BackupPage() {
 
   return (
     <>
-      <Header title="Backup" back="/" />
-      <Page>
+      <Header title="Backup" />
+      <Page nav>
         <p className="hint">
           I dati sono salvati solo su questo dispositivo. Esporta un backup per non perderli o per trasferirli su un
           altro telefono/tablet. L'importazione unisce i dati mantenendo la versione più recente di ogni record.

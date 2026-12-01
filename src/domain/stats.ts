@@ -20,9 +20,11 @@ export interface PlayerStats {
   bestLeg: number | null;
   legsPlayed: number;
   legsWon: number;
-  /** Incontri (da risultato del foglio, anche senza segnapunti) */
+  /** Incontri e legs dal risultato del foglio (anche senza segnapunti) */
   gamesPlayed: number;
   gamesWon: number;
+  legsFor: number;
+  legsAgainst: number;
 }
 
 export function emptyStats(playerId: PlayerId): PlayerStats {
@@ -44,6 +46,8 @@ export function emptyStats(playerId: PlayerId): PlayerStats {
     legsWon: 0,
     gamesPlayed: 0,
     gamesWon: 0,
+    legsFor: 0,
+    legsAgainst: 0,
   };
 }
 
@@ -111,7 +115,14 @@ export function addGameScoring(map: Map<PlayerId, PlayerStats>, game: Game) {
 }
 
 export interface StatsFilter {
-  block?: Block;
+  /** 'individuali' = singoli + team */
+  block?: Block | 'individuali';
+}
+
+function blockMatches(filter: StatsFilter, block: Block) {
+  if (!filter.block) return true;
+  if (filter.block === 'individuali') return block !== 'doppi';
+  return filter.block === block;
 }
 
 /** Statistiche di tutti i giocatori su un insieme di partite */
@@ -120,7 +131,7 @@ export function collectStats(matches: Match[], filter: StatsFilter = {}): Map<Pl
   for (const m of matches) {
     if (m.deleted) continue;
     for (const g of m.games) {
-      if (filter.block && g.block !== filter.block) continue;
+      if (!blockMatches(filter, g.block)) continue;
       addGameScoring(map, g);
       const w = gameWinner(g);
       if (!w) continue;
@@ -130,6 +141,8 @@ export function collectStats(matches: Match[], filter: StatsFilter = {}): Map<Pl
           const s = get(map, p);
           s.gamesPlayed++;
           if (w === side) s.gamesWon++;
+          s.legsFor += (side === 'A' ? g.legsA : g.legsB) ?? 0;
+          s.legsAgainst += (side === 'A' ? g.legsB : g.legsA) ?? 0;
         }
       }
     }

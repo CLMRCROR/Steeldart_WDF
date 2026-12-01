@@ -1,200 +1,223 @@
 {
   "app": "steeldart-wdf",
-  "version": 1,
-  "exportedAt": "2026-12-01T15:53:25.745Z",
+  "version": 2,
+  "exportedAt": "2026-12-01T16:37:35.519Z",
+  "championships": [
+    {
+      "id": "c105282d-401c-4c17-8ae6-e076dbbc4d7f",
+      "name": "Campionato Italiano a Squadre – Fase regionale Lombardia",
+      "season": "2027",
+      "kind": "regionale",
+      "area": "Lombardia",
+      "gironi": [
+        "A"
+      ],
+      "standings": {
+        "mode": "vittorie",
+        "win": 2,
+        "loss": 0
+      },
+      "updatedAt": 1796143055519
+    }
+  ],
   "teams": [
     {
-      "id": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Darts Club Bergamo",
-      "updatedAt": 1796140405745
+      "championshipId": "c105282d-401c-4c17-8ae6-e076dbbc4d7f",
+      "girone": "A",
+      "updatedAt": 1796143055519
     },
     {
-      "id": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Steel Arrows Brescia",
-      "updatedAt": 1796140405745
+      "championshipId": "c105282d-401c-4c17-8ae6-e076dbbc4d7f",
+      "girone": "A",
+      "updatedAt": 1796143055519
     }
   ],
   "players": [
     {
-      "id": "99a35d90-9c74-439e-859d-4fffc6ae595e",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "a43a66a2-45e7-4e98-914e-56bf485d7ce3",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Marco Rota",
       "cardNo": "BG-27-001",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "90788653-eed5-4dc9-be82-68f720f023ae",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "a61c3c42-b646-4e56-974b-d8d95260c237",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Luca Pesenti",
       "cardNo": "BG-27-002",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "6e4fb248-29f2-4545-a295-a4caa16ca326",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "f3acfe59-d8f8-4094-9040-d61d483ffb13",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Andrea Locatelli",
       "cardNo": "BG-27-003",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "c847504d-1ab5-4903-998a-4e269e68d198",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "5783bc1b-9bc8-479b-af9e-9e23b4c30661",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Davide Carminati",
       "cardNo": "BG-27-004",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "3edb7640-4c6b-4913-98ac-dca6033a3b81",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "5a37ff9d-cd69-43d7-a32a-065f4fa79662",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Simone Bonfanti",
       "cardNo": "BG-27-005",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "bf32fe1e-234e-4ad3-b6b8-806f65ae13ac",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "bbe4c558-a249-44fa-a738-b73401b6b99a",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Giulia Previtali",
       "cardNo": "BG-27-006",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "5cd0f1a1-6bac-43e5-85e5-e3633e2559cb",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "ab5f3e07-104c-49c9-a2e9-6c337aa5f436",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Fabio Gamba",
       "cardNo": "BG-27-007",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "b84066a0-4f81-4551-b8d9-43099a4d9b6a",
-      "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+      "id": "9fbea4e1-a432-4876-b167-f41687de26b5",
+      "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
       "name": "Stefano Ghisalberti",
       "cardNo": "BG-27-008",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "a63f491e-dc54-4e45-acad-440275d8860b",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "c1d61104-959a-4846-bc96-d1ee8fe4ce36",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Paolo Bertoli",
       "cardNo": "BS-27-001",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "8d0b127e-1c94-407b-923d-ab525269c223",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "168c49d4-b1c4-4644-a32d-333d799668c5",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Matteo Zanetti",
       "cardNo": "BS-27-002",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "3664bb72-af1c-4ff8-98d4-f718723106cb",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "2bf8cd6a-c366-4318-b739-2f01ae16e16a",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Roberto Gatti",
       "cardNo": "BS-27-003",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "455c6584-f2fc-40fe-932f-ac997f0236c3",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "caa1b0fa-4ae5-4357-8545-e18be165fd1d",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Elena Pasotti",
       "cardNo": "BS-27-004",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "b9963925-f947-42de-86e4-5afc233ef341",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "245a16f9-c2c3-4280-8619-abbcff985db9",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Nicola Ferrari",
       "cardNo": "BS-27-005",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "aded4e0c-897c-4611-b579-46e1488e76d6",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "a406f803-289e-4ada-b602-43d35ea75be9",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Alessio Bonometti",
       "cardNo": "BS-27-006",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     },
     {
-      "id": "81637adb-dfb0-486b-8b31-5aa6a062d871",
-      "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+      "id": "984afbf9-ae61-4d6d-b8e1-62324087efa9",
+      "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
       "name": "Cristian Lancini",
       "cardNo": "BS-27-007",
-      "updatedAt": 1796140405745
+      "updatedAt": 1796143055519
     }
   ],
   "matches": [
     {
-      "id": "b7fa4e64-bf4e-4617-b49d-db3da31fa494",
-      "createdAt": 1796140405745,
-      "updatedAt": 1796140405745,
+      "id": "483518f1-bf1e-40f3-99f2-f3c4732972f4",
+      "championshipId": "c105282d-401c-4c17-8ae6-e076dbbc4d7f",
+      "createdAt": 1796143055519,
+      "updatedAt": 1796143055519,
       "faseRegionale": "Lombardia",
       "girone": "A",
       "data": "2027-01-16",
       "giornata": "1",
       "A": {
-        "teamId": "fad04f0d-eaa7-4195-9e7e-3a19a01684dc",
+        "teamId": "af24b0d9-7d9d-44c9-830f-427340adccd2",
         "teamName": "Darts Club Bergamo",
         "lineup": {
           "singoli": [
-            "99a35d90-9c74-439e-859d-4fffc6ae595e",
-            "90788653-eed5-4dc9-be82-68f720f023ae",
-            "6e4fb248-29f2-4545-a295-a4caa16ca326"
+            "a43a66a2-45e7-4e98-914e-56bf485d7ce3",
+            "a61c3c42-b646-4e56-974b-d8d95260c237",
+            "f3acfe59-d8f8-4094-9040-d61d483ffb13"
           ],
           "doppi": [
             [
-              "c847504d-1ab5-4903-998a-4e269e68d198",
-              "3edb7640-4c6b-4913-98ac-dca6033a3b81"
+              "5783bc1b-9bc8-479b-af9e-9e23b4c30661",
+              "5a37ff9d-cd69-43d7-a32a-065f4fa79662"
             ],
             [
-              "99a35d90-9c74-439e-859d-4fffc6ae595e",
-              "bf32fe1e-234e-4ad3-b6b8-806f65ae13ac"
+              "a43a66a2-45e7-4e98-914e-56bf485d7ce3",
+              "bbe4c558-a249-44fa-a738-b73401b6b99a"
             ],
             [
-              "90788653-eed5-4dc9-be82-68f720f023ae",
-              "5cd0f1a1-6bac-43e5-85e5-e3633e2559cb"
+              "a61c3c42-b646-4e56-974b-d8d95260c237",
+              "ab5f3e07-104c-49c9-a2e9-6c337aa5f436"
             ]
           ],
           "team": [
-            "6e4fb248-29f2-4545-a295-a4caa16ca326",
-            "c847504d-1ab5-4903-998a-4e269e68d198",
-            "3edb7640-4c6b-4913-98ac-dca6033a3b81"
+            "f3acfe59-d8f8-4094-9040-d61d483ffb13",
+            "5783bc1b-9bc8-479b-af9e-9e23b4c30661",
+            "5a37ff9d-cd69-43d7-a32a-065f4fa79662"
           ],
           "riserve": [
-            "b84066a0-4f81-4551-b8d9-43099a4d9b6a",
+            "9fbea4e1-a432-4876-b167-f41687de26b5",
             null
           ]
         },
         "captain": "Marco Rota"
       },
       "B": {
-        "teamId": "b6726591-ac1c-4eec-b8bd-81625bfd89c9",
+        "teamId": "83a3fe93-da3d-4f1c-931d-7efd64fda29f",
         "teamName": "Steel Arrows Brescia",
         "lineup": {
           "singoli": [
-            "a63f491e-dc54-4e45-acad-440275d8860b",
-            "8d0b127e-1c94-407b-923d-ab525269c223",
-            "3664bb72-af1c-4ff8-98d4-f718723106cb"
+            "c1d61104-959a-4846-bc96-d1ee8fe4ce36",
+            "168c49d4-b1c4-4644-a32d-333d799668c5",
+            "2bf8cd6a-c366-4318-b739-2f01ae16e16a"
           ],
           "doppi": [
             [
-              "455c6584-f2fc-40fe-932f-ac997f0236c3",
-              "b9963925-f947-42de-86e4-5afc233ef341"
+              "caa1b0fa-4ae5-4357-8545-e18be165fd1d",
+              "245a16f9-c2c3-4280-8619-abbcff985db9"
             ],
             [
-              "aded4e0c-897c-4611-b579-46e1488e76d6",
-              "a63f491e-dc54-4e45-acad-440275d8860b"
+              "a406f803-289e-4ada-b602-43d35ea75be9",
+              "c1d61104-959a-4846-bc96-d1ee8fe4ce36"
             ],
             [
-              "8d0b127e-1c94-407b-923d-ab525269c223",
-              "3664bb72-af1c-4ff8-98d4-f718723106cb"
+              "168c49d4-b1c4-4644-a32d-333d799668c5",
+              "2bf8cd6a-c366-4318-b739-2f01ae16e16a"
             ]
           ],
           "team": [
-            "455c6584-f2fc-40fe-932f-ac997f0236c3",
-            "b9963925-f947-42de-86e4-5afc233ef341",
-            "aded4e0c-897c-4611-b579-46e1488e76d6"
+            "caa1b0fa-4ae5-4357-8545-e18be165fd1d",
+            "245a16f9-c2c3-4280-8619-abbcff985db9",
+            "a406f803-289e-4ada-b602-43d35ea75be9"
           ],
           "riserve": [
-            "81637adb-dfb0-486b-8b31-5aa6a062d871",
+            "984afbf9-ae61-4d6d-b8e1-62324087efa9",
             null
           ]
         },

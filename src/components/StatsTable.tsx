@@ -1,21 +1,35 @@
 import { average, checkoutPct, fmtAvg, fmtPct, type PlayerStats } from '../domain/stats';
 
-/** Tabella delle statistiche per giocatore, ordinata per media */
+/**
+ * Tabella delle statistiche per giocatore.
+ * Con `rows` mostra le righe nell'ordine dato (classifica), altrimenti ordina per media.
+ */
 export default function StatsTable({
   stats,
+  rows: given,
   nameOf,
+  teamOf,
   compact = false,
+  rank = false,
   only,
 }: {
-  stats: Map<string, PlayerStats>;
+  stats?: Map<string, PlayerStats>;
+  rows?: PlayerStats[];
   nameOf: (id: string) => string;
+  /** nome della squadra del giocatore (colonna Squadra) */
+  teamOf?: (id: string) => string;
+  /** versione ridotta per il segnapunti: legs dal segnapunti, niente incontri */
   compact?: boolean;
+  /** colonna posizione */
+  rank?: boolean;
   /** limita ai giocatori indicati */
   only?: Set<string>;
 }) {
-  const rows = [...stats.values()]
-    .filter((s) => !only || only.has(s.playerId))
-    .sort((a, b) => (average(b.points, b.darts) ?? -1) - (average(a.points, a.darts) ?? -1));
+  const rows =
+    given ??
+    [...(stats?.values() ?? [])]
+      .filter((s) => !only || only.has(s.playerId))
+      .sort((a, b) => (average(b.points, b.darts) ?? -1) - (average(a.points, a.darts) ?? -1));
 
   if (rows.length === 0) return <p className="hint">Nessun dato.</p>;
 
@@ -24,28 +38,37 @@ export default function StatsTable({
       <table className="stats">
         <thead>
           <tr>
-            <th>Giocatore</th>
+            {rank && <th>#</th>}
+            <th className="name-h">Giocatore</th>
+            {teamOf && <th className="left">Squadra</th>}
+            {!compact && <th title="Incontri vinti / giocati">Incontri</th>}
+            {!compact && <th title="Percentuale incontri vinti">% V</th>}
+            <th title={compact ? 'Legs vinte / giocate' : 'Legs vinte – perse'}>Legs</th>
             <th title="Media a 3 freccette">Media</th>
             <th title="Media delle prime 9 freccette di ogni leg">First 9</th>
+            <th title="Chiusure riuscite / freccette tirate al doppio">Chiusure %</th>
             <th>180</th>
             <th>140+</th>
             <th>100+</th>
-            <th title="Chiusure riuscite / freccette tirate al doppio">Chiusure %</th>
             <th title="Chiusura più alta">Chius. max</th>
             <th title="Leg vinta con meno freccette">Best leg</th>
-            <th title="Legs vinte / giocate">Legs</th>
-            {!compact && <th title="Incontri vinti / giocati">Incontri</th>}
           </tr>
         </thead>
         <tbody>
-          {rows.map((s) => (
+          {rows.map((s, i) => (
             <tr key={s.playerId}>
+              {rank && <td className="rank">{i + 1}</td>}
               <td className="name">{nameOf(s.playerId)}</td>
-              <td className="strong">{fmtAvg(average(s.points, s.darts))}</td>
+              {teamOf && <td className="left muted">{teamOf(s.playerId)}</td>}
+              {!compact && (
+                <td className="strong">
+                  {s.gamesWon}/{s.gamesPlayed}
+                </td>
+              )}
+              {!compact && <td>{s.gamesPlayed ? fmtPct((s.gamesWon / s.gamesPlayed) * 100) : '–'}</td>}
+              <td>{compact ? `${s.legsWon}/${s.legsPlayed}` : `${s.legsFor}–${s.legsAgainst}`}</td>
+              <td className={compact ? 'strong' : ''}>{fmtAvg(average(s.points, s.darts))}</td>
               <td>{fmtAvg(average(s.first9Points, s.first9Darts))}</td>
-              <td>{s.n180 || ''}</td>
-              <td>{s.n140 || ''}</td>
-              <td>{s.n100 || ''}</td>
               <td>
                 {s.doubleDarts > 0 && (
                   <>
@@ -53,16 +76,11 @@ export default function StatsTable({
                   </>
                 )}
               </td>
+              <td>{s.n180 || ''}</td>
+              <td>{s.n140 || ''}</td>
+              <td>{s.n100 || ''}</td>
               <td>{s.highestCheckout || ''}</td>
               <td>{s.bestLeg ?? ''}</td>
-              <td>
-                {s.legsWon}/{s.legsPlayed}
-              </td>
-              {!compact && (
-                <td>
-                  {s.gamesWon}/{s.gamesPlayed}
-                </td>
-              )}
             </tr>
           ))}
         </tbody>

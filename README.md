@@ -6,8 +6,17 @@ da telefono o tablet. È una **PWA**: si installa dal browser ("Aggiungi a scher
 
 ## Funzioni
 
-- **Squadre e giocatori**: anagrafica con nome e numero di tessera (facoltativo).
-- **Partita**: fase regionale, girone, data, giornata, squadre, capitani.
+- **Campionati**: nome, tipo (regionale, nazionale, altro), stagione, regione/fase, gironi e regole dei
+  punti in classifica (punti per vittoria/sconfitta, default 2–0, oppure somma dei punti del foglio partita).
+- **Squadre e giocatori**: ogni squadra è iscritta a un campionato e a un girone; anagrafica giocatori
+  con nome e numero di tessera (facoltativo).
+- **Partita**: si crea dentro un campionato; si scelgono solo squadre iscritte (dello stesso girone);
+  fase regionale e girone vengono compilati in automatico.
+- **Classifiche** per campionato e girone:
+  - squadre: punti, giocate, vinte, perse, punti partita fatti/subiti, legs, con spareggi per differenza
+    punti partita, differenza legs, legs vinte (contano le partite concluse);
+  - giocatori: ordinabile per incontri vinti, % vittorie, media, % di chiusura o differenza legs,
+    filtrabile per blocco (singoli, doppi, team o solo individuali) e per numero minimo di incontri.
 - **Formazioni** con verifica delle regole in tempo reale:
   - 3 singoli, 3 doppi, team A1–A3 / B1–B3, 2 riserve;
   - un giocatore può essere schierato in **massimo 2 blocchi** (singoli, doppi, team),
@@ -33,10 +42,10 @@ da telefono o tablet. È una **PWA**: si installa dal browser ("Aggiungi a scher
   - alternanza automatica di chi inizia la leg, scelta di chi inizia e, nei doppi, dell'ordine di tiro;
   - il risultato in legs viene riportato automaticamente sul foglio partita;
   - schermo sempre acceso e, su tablet orizzontale, lavagna con lo storico delle visite.
-- **Medie per giocatore**: media a 3 freccette, media first 9, **percentuale di chiusura**
+- **Statistiche per giocatore**: media a 3 freccette, media first 9, **percentuale di chiusura**
   (chiusure riuscite ÷ freccette tirate al doppio), 180, 140+, 100+, chiusura più alta,
   leg migliore, legs e incontri vinti. Per partita (scheda «Medie»), per squadra e generali
-  (pagina «Medie», filtrabile per squadra e blocco). Nei doppi ogni visita è attribuita a chi ha tirato.
+  (sezione «Classifiche» → Giocatori). Nei doppi ogni visita è attribuita a chi ha tirato.
 - **Foglio partita** stampabile / salvabile in PDF, con la stessa struttura del modulo cartaceo.
 - **Backup**: esportazione/importazione JSON (condivisibile da telefono) per non perdere i dati o
   spostarli su un altro dispositivo.

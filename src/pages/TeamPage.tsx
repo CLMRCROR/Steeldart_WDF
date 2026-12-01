@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { deletePlayer, deleteTeam, savePlayer, saveTeam } from '../db';
-import { useMatches, usePlayers, useTeam } from '../hooks';
+import { useChampionships, useMatches, usePlayers, useTeam } from '../hooks';
 import { average, collectStats, fmtAvg } from '../domain/stats';
 import { navigate } from '../router';
 import { Empty, Header, Page } from '../components/Layout';
@@ -13,6 +13,7 @@ export default function TeamPage({ id }: { id: string }) {
   const [cardNo, setCardNo] = useState('');
   const [editing, setEditing] = useState<Player | null>(null);
   const stats = collectStats(useMatches() ?? []);
+  const championships = useChampionships() ?? [];
 
   if (team === undefined) return null;
   if (!team || team.deleted)
@@ -57,6 +58,44 @@ export default function TeamPage({ id }: { id: string }) {
         }
       />
       <Page>
+        {!team.championshipId && (
+          <p className="banner warn">Questa squadra non è iscritta a nessun campionato: sceglilo qui sotto.</p>
+        )}
+        <div className="grid2 cols2">
+          <label className="field">
+            <span>Campionato</span>
+            <select
+              value={team.championshipId ?? ''}
+              onChange={(e) => saveTeam({ id, name: team.name, championshipId: e.target.value || undefined })}
+            >
+              <option value="">— nessuno —</option>
+              {championships.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.season}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Girone</span>
+            <select
+              value={team.girone ?? ''}
+              onChange={(e) => saveTeam({ id, name: team.name, girone: e.target.value })}
+            >
+              <option value="">—</option>
+              {[
+                ...new Set([
+                  ...(championships.find((c) => c.id === team.championshipId)?.gironi ?? []),
+                  ...(team.girone ? [team.girone] : []),
+                ]),
+              ].map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <h2>
           Giocatori ({players?.length ?? 0}) <small className="muted">· media a 3 freccette</small>
         </h2>
