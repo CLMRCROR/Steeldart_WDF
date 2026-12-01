@@ -1,0 +1,75 @@
+// Modello dati. Tutti gli ID sono UUID e ogni entità ha `updatedAt`,
+// così in seguito la sincronizzazione con il server (Cloudflare) sarà semplice.
+
+export type PlayerId = string;
+
+export interface Player {
+  id: PlayerId;
+  teamId: string;
+  name: string;
+  /** Numero tessera FIGeST (facoltativo) */
+  cardNo?: string;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export type Block = 'singoli' | 'doppi' | 'team';
+export type SideKey = 'A' | 'B';
+
+/** Formazione di una squadra sul foglio partita. `null` = slot vuoto. */
+export interface Lineup {
+  /** 3 singoli */
+  singoli: (PlayerId | null)[];
+  /** 3 doppi da 2 giocatori */
+  doppi: (PlayerId | null)[][];
+  /** A1, A2, A3 (o B1, B2, B3) */
+  team: (PlayerId | null)[];
+  /** 2 riserve, possono entrare in qualsiasi momento */
+  riserve: (PlayerId | null)[];
+}
+
+export interface MatchSide {
+  teamId: string | null;
+  /** Copia del nome, per mostrare il foglio anche se la squadra viene rinominata/eliminata */
+  teamName: string;
+  lineup: Lineup;
+  captain?: string;
+}
+
+export interface Game {
+  /** S1..S3, D1..D3, T1..T9 */
+  id: string;
+  block: Block;
+  /** Indice nel blocco (0-based) */
+  index: number;
+  bestOf: 3 | 7;
+  legsA: number | null;
+  legsB: number | null;
+  /** Sostituzioni: giocatori effettivi se diversi dalla formazione */
+  overrideA?: PlayerId[];
+  overrideB?: PlayerId[];
+}
+
+export type MatchStatus = 'formazioni' | 'in_corso' | 'conclusa';
+
+export interface Match {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  faseRegionale: string;
+  girone: string;
+  data: string; // ISO yyyy-mm-dd
+  giornata: string;
+  A: MatchSide;
+  B: MatchSide;
+  games: Game[];
+  status: MatchStatus;
+  deleted?: boolean;
+}

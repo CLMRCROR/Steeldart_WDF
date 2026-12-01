@@ -1,0 +1,42 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from './db';
+import type { Player, Team } from './domain/types';
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'it');
+
+export function useTeams(): Team[] | undefined {
+  return useLiveQuery(async () => (await db.teams.toArray()).filter((t) => !t.deleted).sort(byName));
+}
+
+export function useTeam(id: string | undefined) {
+  return useLiveQuery(() => (id ? db.teams.get(id) : undefined), [id]);
+}
+
+export function usePlayers(teamId: string | null | undefined): Player[] | undefined {
+  return useLiveQuery(
+    async () =>
+      teamId
+        ? (await db.players.where('teamId').equals(teamId).toArray()).filter((p) => !p.deleted).sort(byName)
+        : [],
+    [teamId],
+  );
+}
+
+/** Tutti i giocatori (anche eliminati) per risolvere i nomi nei fogli partita storici */
+export function usePlayerNames(): (id: string | null | undefined) => string {
+  const players = useLiveQuery(() => db.players.toArray()) ?? [];
+  const map = new Map(players.map((p) => [p.id, p.name]));
+  return (id) => (id ? map.get(id) ?? '?' : '');
+}
+
+export function useMatches() {
+  return useLiveQuery(async () =>
+    (await db.matches.toArray())
+      .filter((m) => !m.deleted)
+      .sort((a, b) => b.data.localeCompare(a.data) || b.createdAt - a.createdAt),
+  );
+}
+
+export function useMatch(id: string | undefined) {
+  return useLiveQuery(() => (id ? db.matches.get(id) : undefined), [id]);
+}
