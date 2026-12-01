@@ -52,6 +52,8 @@ export interface Visit {
   score: number;
   /** Freccette tirate: 3, oppure 1-3 sulla chiusura */
   darts: number;
+  /** Freccette tirate a un doppio di chiusura in questa visita (per la % di chiusura) */
+  dartsAtDouble?: number;
   bust?: boolean;
   checkout?: boolean;
 }

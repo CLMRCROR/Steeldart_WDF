@@ -28,10 +28,13 @@ da telefono o tablet. È una **PWA**: si installa dal browser ("Aggiungi a scher
     «Chiusura», «Sballato», «No score» e annulla visita (anche dopo una chiusura);
   - controllo dei punteggi impossibili (es. 179) e delle sballate (oltre il residuo, residuo 1, chiusure impossibili come 169);
   - suggerimento di chiusura (es. 170 → T20 T20 Bull) e richiesta delle freccette usate per chiudere;
+  - richiesta delle **freccette tirate al doppio** solo quando il residuo lo permetteva
+    (fino a 3 se si è già su un doppio, 2 se serve una freccia di preparazione, 1 se ne servono due);
   - alternanza automatica di chi inizia la leg, scelta di chi inizia e, nei doppi, dell'ordine di tiro;
   - il risultato in legs viene riportato automaticamente sul foglio partita;
   - schermo sempre acceso e, su tablet orizzontale, lavagna con lo storico delle visite.
-- **Medie per giocatore**: media a 3 freccette, media first 9, 180, 140+, 100+, chiusura più alta,
+- **Medie per giocatore**: media a 3 freccette, media first 9, **percentuale di chiusura**
+  (chiusure riuscite ÷ freccette tirate al doppio), 180, 140+, 100+, chiusura più alta,
   leg migliore, legs e incontri vinti. Per partita (scheda «Medie»), per squadra e generali
   (pagina «Medie», filtrabile per squadra e blocco). Nei doppi ogni visita è attribuita a chi ha tirato.
 - **Foglio partita** stampabile / salvabile in PDF, con la stessa struttura del modulo cartaceo.

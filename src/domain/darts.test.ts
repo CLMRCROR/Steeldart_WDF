@@ -5,12 +5,13 @@ import {
   currentLeg,
   evaluateVisit,
   isPossibleVisit,
+  maxDartsAtDouble,
   minCheckoutDarts,
   nextThrower,
   remaining,
   undoVisit,
 } from './darts';
-import { collectStats, gameStats, sideAverage } from './stats';
+import { checkoutPct, collectStats, gameStats, sideAverage, sideCheckouts } from './stats';
 import { createGames, emptySide, gameWinner } from './rules';
 import type { Game, Match } from './types';
 
@@ -24,7 +25,7 @@ function newGame(id = 'S1'): Game {
 function nineDarter(g: Game, p = single) {
   if (currentLeg(g)!.starter === 'B') addVisit(g, p, 60);
   for (const s of [180, 60, 180, 60]) addVisit(g, p, s);
-  return addVisit(g, p, 141, 3);
+  return addVisit(g, p, 141, { darts: 3 });
 }
 
 describe('matematica freccette', () => {
@@ -81,7 +82,7 @@ describe('segnapunti', () => {
     for (const s of [180, 60, 180, 60]) addVisit(g, single, s);
     expect(addVisit(g, single, 141)).toEqual({ kind: 'checkout', minDarts: 3 });
     expect(g.legs![0].visits.length).toBe(4); // non registrata
-    addVisit(g, single, 141, 3);
+    addVisit(g, single, 141, { darts: 3 });
     expect(g.legs![0].winner).toBe('A');
     expect([g.legsA, g.legsB]).toEqual([1, 0]);
     // la leg successiva la inizia B
@@ -167,3 +168,45 @@ describe('statistiche', () => {
     expect(st.get('b1')!.gamesWon).toBe(0);
   });
 });
+
+describe('percentuale di chiusura', () => {
+  it('freccette massime al doppio in base al residuo', () => {
+    expect(maxDartsAtDouble(40)).toBe(3);
+    expect(maxDartsAtDouble(50)).toBe(3);
+    expect(maxDartsAtDouble(41)).toBe(2);
+    expect(maxDartsAtDouble(100)).toBe(2);
+    expect(maxDartsAtDouble(170)).toBe(1);
+    expect(maxDartsAtDouble(159)).toBe(0);
+    expect(maxDartsAtDouble(171)).toBe(0);
+  });
+
+  it('registra le freccette al doppio e calcola la percentuale', () => {
+    const g = newGame();
+    for (const s of [180, 60, 180, 60]) addVisit(g, single, s); // A resta 141, B 381
+    addVisit(g, single, 101, { dartsAtDouble: 0 }); // A resta 40
+    addVisit(g, single, 60);
+    addVisit(g, single, 0, { dartsAtDouble: 3 }); // A manca 3 volte D20
+    addVisit(g, single, 60);
+    addVisit(g, single, 20, { dartsAtDouble: 1 }); // A: 1 al doppio, poi S10 -> resta 20
+    addVisit(g, single, 60);
+    addVisit(g, single, 20, { darts: 2, dartsAtDouble: 2 }); // chiude D10 alla seconda
+    const a = gameStats(g).get('a1')!;
+    expect(a.doubleDarts).toBe(0 + 3 + 1 + 2);
+    expect(a.checkouts).toBe(1);
+    expect(checkoutPct(a)).toBeCloseTo(16.67, 1);
+    expect(sideCheckouts(g, 'A')).toEqual({ checkouts: 1, doubleDarts: 6 });
+    // B non è mai stato in zona chiusura
+    expect(gameStats(g).get('b1')!.doubleDarts).toBe(0);
+  });
+
+  it('limita le freccette al doppio a quelle possibili', () => {
+    const g = newGame();
+    for (const s of [180, 60, 180, 60]) addVisit(g, single, s); // A resta 141
+    addVisit(g, single, 141, { darts: 3, dartsAtDouble: 3 }); // 141 richiede 2 freccette di preparazione
+    expect(g.legs![0].visits.at(-1)!.dartsAtDouble).toBe(1);
+    const h = newGame();
+    addVisit(h, single, 26, { dartsAtDouble: 2 }); // da 501 impossibile
+    expect(h.legs![0].visits[0].dartsAtDouble).toBeUndefined();
+  });
+});
+

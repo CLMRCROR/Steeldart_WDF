@@ -1,4 +1,4 @@
-import { average, fmtAvg, type PlayerStats } from '../domain/stats';
+import { average, checkoutPct, fmtAvg, fmtPct, type PlayerStats } from '../domain/stats';
 
 /** Tabella delle statistiche per giocatore, ordinata per media */
 export default function StatsTable({
@@ -30,6 +30,7 @@ export default function StatsTable({
             <th>180</th>
             <th>140+</th>
             <th>100+</th>
+            <th title="Chiusure riuscite / freccette tirate al doppio">Chiusure %</th>
             <th title="Chiusura più alta">Chius. max</th>
             <th title="Leg vinta con meno freccette">Best leg</th>
             <th title="Legs vinte / giocate">Legs</th>
@@ -45,6 +46,13 @@ export default function StatsTable({
               <td>{s.n180 || ''}</td>
               <td>{s.n140 || ''}</td>
               <td>{s.n100 || ''}</td>
+              <td>
+                {s.doubleDarts > 0 && (
+                  <>
+                    {fmtPct(checkoutPct(s))} <small className="muted">{s.checkouts}/{s.doubleDarts}</small>
+                  </>
+                )}
+              </td>
               <td>{s.highestCheckout || ''}</td>
               <td>{s.bestLeg ?? ''}</td>
               <td>

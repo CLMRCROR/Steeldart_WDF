@@ -161,6 +161,37 @@ export function evaluateVisit(rem: number, score: number): VisitOutcome {
 }
 
 /**
+ * Massimo di freccette che si possono tirare a un doppio di chiusura partendo da `rem`:
+ * 3 se si è già su un doppio, 2 se serve una freccia di preparazione, 1 se ne servono due.
+ */
+export function maxDartsAtDouble(rem: number): number {
+  const min = minCheckoutDarts(rem);
+  return min ? 4 - min : 0;
+}
+
+/** Freccette al doppio possibili per una visita (0 = non serve chiederlo) */
+export function doubleAttemptsRange(rem: number, score: number, outcome: VisitOutcome, checkoutDarts?: number): { min: number; max: number } {
+  const max = maxDartsAtDouble(rem);
+  if (max === 0) return { min: 0, max: 0 };
+  if (outcome.kind === 'checkout') {
+    const d = checkoutDarts ?? 3;
+    return { min: 1, max: Math.max(1, d - (outcome.minDarts - 1)) };
+  }
+  // un tiro al doppio lascia il residuo a 50 o meno (oppure fa sballare)
+  if (outcome.kind === 'bust' || rem - score <= 50) return { min: 0, max };
+  return { min: 0, max: 0 };
+}
+
+export interface VisitOptions {
+  /** Freccette usate per chiudere */
+  darts?: number;
+  /** Freccette tirate al doppio */
+  dartsAtDouble?: number;
+  /** "Sballato" premuto esplicitamente */
+  bust?: boolean;
+}
+
+/**
  * Registra una visita. Restituisce l'esito; per una chiusura servono le freccette usate.
  * Modifica `game` (legs e risultato).
  */
@@ -168,25 +199,28 @@ export function addVisit(
   game: Game,
   players: Record<SideKey, (PlayerId | null)[]>,
   score: number,
-  checkoutDarts?: number,
-  /** "Sballato" premuto esplicitamente */
-  forceBust = false,
+  opts: VisitOptions = {},
 ): VisitOutcome {
   const leg = currentLeg(game);
   if (!leg) return { kind: 'invalid', message: 'Incontro già concluso' };
   const side = sideToThrow(leg)!;
   const rem = remaining(leg, side);
-  const outcome: VisitOutcome = forceBust ? { kind: 'bust' } : evaluateVisit(rem, score);
+  const outcome: VisitOutcome = opts.bust ? { kind: 'bust' } : evaluateVisit(rem, score);
   if (outcome.kind === 'invalid') return outcome;
-  if (outcome.kind === 'checkout' && (checkoutDarts == null || checkoutDarts < outcome.minDarts || checkoutDarts > 3)) {
+  if (outcome.kind === 'checkout' && (opts.darts == null || opts.darts < outcome.minDarts || opts.darts > 3)) {
     return outcome; // il chiamante deve chiedere le freccette
   }
   const visit: Visit = {
     side,
     player: nextThrower(leg, side, players[side]),
     score: outcome.kind === 'bust' ? 0 : score,
-    darts: outcome.kind === 'checkout' ? checkoutDarts! : 3,
+    darts: outcome.kind === 'checkout' ? opts.darts! : 3,
   };
+  const range = doubleAttemptsRange(rem, score, outcome, opts.darts);
+  if (range.max > 0) {
+    const atDouble = opts.dartsAtDouble ?? range.min;
+    visit.dartsAtDouble = Math.min(range.max, Math.max(range.min, atDouble));
+  }
   if (outcome.kind === 'bust') visit.bust = true;
   if (outcome.kind === 'checkout') {
     visit.checkout = true;

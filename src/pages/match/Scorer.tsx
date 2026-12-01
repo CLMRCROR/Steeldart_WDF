@@ -3,7 +3,10 @@ import {
   addVisit,
   checkoutHint,
   currentLeg,
+  doubleAttemptsRange,
   evaluateVisit,
+  type VisitOptions,
+  type VisitOutcome,
   gameOver,
   legsWon,
   nextThrower,
@@ -12,12 +15,24 @@ import {
   undoVisit,
 } from '../../domain/darts';
 import { BLOCK_LABEL, gamePlayers, legsToWin } from '../../domain/rules';
-import { fmtAvg, gameStats, sideAverage } from '../../domain/stats';
+import { checkoutPct, fmtAvg, fmtPct, gameStats, sideAverage, sideCheckouts } from '../../domain/stats';
 import type { Game, Match, PlayerId, SideKey, Visit } from '../../domain/types';
 import { usePlayerNames } from '../../hooks';
 import type { UpdateMatch } from '../MatchPage';
 import { gameTitle } from './ResultsTab';
 import StatsTable from '../../components/StatsTable';
+
+/** Domanda in sospeso dopo l'inserimento di un punteggio */
+interface Pending {
+  score: number;
+  opts: VisitOptions;
+  outcome: VisitOutcome;
+  step: 'darts' | 'double';
+  choices: number[];
+  disabled?: (n: number) => boolean;
+}
+
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 const QUICK = [26, 41, 45, 60, 81, 85, 100, 140, 180];
 
@@ -26,7 +41,7 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
   const nameOf = usePlayerNames();
   const game = match.games.find((g) => g.id === gameId);
   const [input, setInput] = useState('');
-  const [pendingCheckout, setPendingCheckout] = useState<{ score: number; minDarts: number } | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [showStats, setShowStats] = useState(false);
 
@@ -57,25 +72,40 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
   );
 
   const submit = useCallback(
-    (score: number, opts: { darts?: number; bust?: boolean } = {}) => {
+    (score: number, opts: VisitOptions = {}) => {
       if (!leg || !toThrow) return;
-      if (!opts.bust && opts.darts == null) {
-        const out = evaluateVisit(remaining(leg, toThrow), score);
-        if (out.kind === 'invalid') {
-          flash(out.message);
-          return;
-        }
-        if (out.kind === 'checkout') {
-          setPendingCheckout({ score, minDarts: out.minDarts });
-          return;
-        }
-        if (out.kind === 'bust') flash('Sballato!');
+      const rem = remaining(leg, toThrow);
+      const outcome: VisitOutcome = opts.bust ? { kind: 'bust' } : evaluateVisit(rem, score);
+      if (outcome.kind === 'invalid') {
+        flash(outcome.message);
+        return;
       }
-      mutate((g) => addVisit(g, players, score, opts.darts, opts.bust));
+      // 1) chiusura: freccette usate
+      if (outcome.kind === 'checkout' && opts.darts == null) {
+        const min = outcome.minDarts;
+        setPending({ score, opts, outcome, step: 'darts', choices: [1, 2, 3], disabled: (n) => n < min });
+        return;
+      }
+      // 2) freccette al doppio (solo se il residuo permetteva un tiro al doppio)
+      const r = doubleAttemptsRange(rem, score, outcome, opts.darts);
+      if (opts.dartsAtDouble == null && r.max > r.min) {
+        setPending({ score, opts, outcome, step: 'double', choices: range(r.min, r.max) });
+        return;
+      }
+      if (outcome.kind === 'bust') flash('Sballato!');
+      mutate((g) => addVisit(g, players, score, { ...opts, dartsAtDouble: opts.dartsAtDouble ?? r.min }));
       setInput('');
-      setPendingCheckout(null);
+      setPending(null);
     },
     [leg, toThrow, mutate, players],
+  );
+
+  const answer = useCallback(
+    (n: number) => {
+      if (!pending || pending.disabled?.(n) || !pending.choices.includes(n)) return;
+      submit(pending.score, pending.step === 'darts' ? { ...pending.opts, darts: n } : { ...pending.opts, dartsAtDouble: n });
+    },
+    [pending, submit],
   );
 
   const press = useCallback(
@@ -99,14 +129,19 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
   // tastiera fisica (tablet con tastiera / PC)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (pendingCheckout || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (pending) {
+        if (/^\d$/.test(e.key)) answer(Number(e.key));
+        else if (e.key === 'Escape') setPending(null);
+        return;
+      }
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Enter') press('ok');
       else if (e.key === 'Backspace') press('del');
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
-  }, [press, pendingCheckout]);
+  }, [press, pending, answer]);
 
   if (!game || !view) return <p className="empty">Incontro non trovato.</p>;
 
@@ -142,6 +177,12 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
         </div>
         <div className="sc-info">
           <span>Media {fmtAvg(sideAverage(game, side))}</span>
+          {sideCheckouts(game, side).doubleDarts > 0 && (
+            <span>
+              Chiusure {fmtPct(checkoutPct(sideCheckouts(game, side)))} ({sideCheckouts(game, side).checkouts}/
+              {sideCheckouts(game, side).doubleDarts})
+            </span>
+          )}
           <span>{sideVisits.reduce((s, v) => s + v.darts, 0)} fr.</span>
           {last && <span>Ultimo {last.bust ? 'SB' : last.score}</span>}
         </div>
@@ -270,24 +311,25 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
         </>
       )}
 
-      {pendingCheckout && (
-        <div className="dialog-backdrop" onClick={() => setPendingCheckout(null)}>
+      {pending && (
+        <div className="dialog-backdrop" onClick={() => setPending(null)}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>Chiusura {pendingCheckout.score}! Freccette usate?</h3>
-            <div className="results">
-              {[1, 2, 3].map((d) => (
-                <button
-                  key={d}
-                  className="res"
-                  disabled={d < pendingCheckout.minDarts}
-                  onClick={() => submit(pendingCheckout.score, { darts: d })}
-                >
-                  {d}
+            <h3>
+              {pending.step === 'darts'
+                ? `Chiusura ${pending.score}! Freccette usate?`
+                : pending.outcome.kind === 'checkout'
+                  ? 'Quante freccette al doppio?'
+                  : `${pending.outcome.kind === 'bust' ? 'Sballato. ' : ''}Freccette tirate al doppio?`}
+            </h3>
+            <div className="results" style={{ gridTemplateColumns: `repeat(${pending.choices.length}, 1fr)` }}>
+              {pending.choices.map((n) => (
+                <button key={n} className="res" disabled={pending.disabled?.(n)} onClick={() => answer(n)}>
+                  {n}
                 </button>
               ))}
             </div>
             <div className="dialog-actions">
-              <button className="btn ghost" onClick={() => setPendingCheckout(null)}>
+              <button className="btn ghost" onClick={() => setPending(null)}>
                 Annulla
               </button>
             </div>
