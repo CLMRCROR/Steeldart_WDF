@@ -23,6 +23,17 @@ da telefono o tablet. È una **PWA**: si installa dal browser ("Aggiungi a scher
   - singoli e doppi: 1 punto per incontro vinto;
   - team (9 incontri): 9:0, 8:1, 7:2 → 3-0; 6:3, 5:4 → 2-1;
   - risultato finale su 9 punti e totale legs.
+- **Segnapunti 501 double out** per ogni incontro (pulsante «Segnapunti 501» nella scheda Risultati):
+  - tastierino con inserimento del punteggio della visita, punteggi rapidi (26, 41, 45, 60, 81, 85, 100, 140, 180),
+    «Chiusura», «Sballato», «No score» e annulla visita (anche dopo una chiusura);
+  - controllo dei punteggi impossibili (es. 179) e delle sballate (oltre il residuo, residuo 1, chiusure impossibili come 169);
+  - suggerimento di chiusura (es. 170 → T20 T20 Bull) e richiesta delle freccette usate per chiudere;
+  - alternanza automatica di chi inizia la leg, scelta di chi inizia e, nei doppi, dell'ordine di tiro;
+  - il risultato in legs viene riportato automaticamente sul foglio partita;
+  - schermo sempre acceso e, su tablet orizzontale, lavagna con lo storico delle visite.
+- **Medie per giocatore**: media a 3 freccette, media first 9, 180, 140+, 100+, chiusura più alta,
+  leg migliore, legs e incontri vinti. Per partita (scheda «Medie»), per squadra e generali
+  (pagina «Medie», filtrabile per squadra e blocco). Nei doppi ogni visita è attribuita a chi ha tirato.
 - **Foglio partita** stampabile / salvabile in PDF, con la stessa struttura del modulo cartaceo.
 - **Backup**: esportazione/importazione JSON (condivisibile da telefono) per non perdere i dati o
   spostarli su un altro dispositivo.
@@ -39,7 +50,7 @@ npm run preview    # prova la build (service worker incluso)
 
 Struttura:
 
-- `src/domain/` – modello dati e regole del foglio partita (indipendenti dall'interfaccia, testati)
+- `src/domain/` – modello dati, regole del foglio partita, logica 501 (`darts.ts`) e statistiche (`stats.ts`), tutto testato
 - `src/db.ts` – database locale (Dexie / IndexedDB) e backup
 - `src/pages/` – schermate
 

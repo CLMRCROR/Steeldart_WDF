@@ -43,6 +43,29 @@ export interface MatchSide {
   captain?: string;
 }
 
+/** Una visita (turno di 3 freccette) nel segnapunti */
+export interface Visit {
+  side: SideKey;
+  /** Giocatore che ha tirato (nei doppi si alternano) */
+  player: PlayerId | null;
+  /** Punti realizzati (0 se sballato) */
+  score: number;
+  /** Freccette tirate: 3, oppure 1-3 sulla chiusura */
+  darts: number;
+  bust?: boolean;
+  checkout?: boolean;
+}
+
+/** Una leg giocata con il segnapunti (501 double out) */
+export interface Leg {
+  starter: SideKey;
+  /** Nei doppi: inverte l'ordine di tiro dei due giocatori della squadra in questa leg */
+  swapA?: boolean;
+  swapB?: boolean;
+  visits: Visit[];
+  winner?: SideKey;
+}
+
 export interface Game {
   /** S1..S3, D1..D3, T1..T9 */
   id: string;
@@ -55,6 +78,8 @@ export interface Game {
   /** Sostituzioni: giocatori effettivi se diversi dalla formazione */
   overrideA?: PlayerId[];
   overrideB?: PlayerId[];
+  /** Legs registrate con il segnapunti */
+  legs?: Leg[];
 }
 
 export type MatchStatus = 'formazioni' | 'in_corso' | 'conclusa';

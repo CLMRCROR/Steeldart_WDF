@@ -13,6 +13,7 @@ import {
 } from '../../domain/rules';
 import type { Game, Match, PlayerId, SideKey } from '../../domain/types';
 import { usePlayerNames } from '../../hooks';
+import { fmtAvg, sideAverage } from '../../domain/stats';
 import type { UpdateMatch } from '../MatchPage';
 
 export function gameTitle(g: Game): string {
@@ -31,10 +32,19 @@ export default function ResultsTab({ match, update }: { match: Match; update: Up
   );
 
   function setResult(game: Game, a: number | null, b: number | null) {
+    const scored = game.legs?.some((l) => l.visits.length);
+    if (scored) {
+      const msg =
+        a == null
+          ? 'Cancellare il risultato e tutte le legs registrate con il segnapunti?'
+          : 'Il risultato è stato registrato con il segnapunti. Sostituirlo con quello manuale? (le medie restano)';
+      if (!confirm(msg)) return;
+    }
     update((m) => {
       const g = m.games.find((x) => x.id === game.id)!;
       g.legsA = a;
       g.legsB = b;
+      if (a == null) delete g.legs;
     });
     // apre automaticamente la prossima partita senza risultato
     const idx = match.games.findIndex((g) => g.id === game.id);
@@ -147,11 +157,21 @@ function GameCard({
     );
   };
   const hasReserves = (side: SideKey) => match[side].lineup.riserve.some(Boolean);
+  const scored = game.legs?.some((l) => l.visits.length);
+  const live = scored && !winner;
 
   return (
     <div className={`game ${open ? 'open' : ''} ${winner ? 'done' : ''}`}>
       <button className="game-head" onClick={onToggle}>
-        <span className="game-title">{gameTitle(game)}</span>
+        <span className="game-title">
+          {gameTitle(game)}
+          {live && <span className="live">● in corso</span>}
+          {scored && (
+            <span className="avgs">
+              media {fmtAvg(sideAverage(game, 'A'))} – {fmtAvg(sideAverage(game, 'B'))}
+            </span>
+          )}
+        </span>
         <span className={`side a ${winner === 'A' ? 'win' : ''}`}>{names('A')}</span>
         <span className="legs">
           {game.legsA ?? '·'} – {game.legsB ?? '·'}
@@ -160,6 +180,10 @@ function GameCard({
       </button>
       {open && (
         <div className="game-body">
+          <a className="btn primary block scorer-btn" href={`#/partita/${match.id}/segnapunti/${game.id}`}>
+            🎯 {scored ? 'Apri segnapunti' : 'Segnapunti 501'}
+          </a>
+          <div className="or">oppure inserisci il risultato</div>
           <div className="results">
             {possibleResults(game.bestOf).map(([a, b]) => (
               <button

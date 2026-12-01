@@ -8,17 +8,20 @@ import LineupTab from './match/LineupTab';
 import ResultsTab from './match/ResultsTab';
 import SheetTab from './match/SheetTab';
 import InfoTab from './match/InfoTab';
+import Scorer from './match/Scorer';
+import MatchStatsTab from './match/MatchStatsTab';
 
 const TABS = [
   ['dati', 'Dati'],
   ['formazioni', 'Formazioni'],
   ['risultati', 'Risultati'],
   ['foglio', 'Foglio'],
+  ['medie', 'Medie'],
 ] as const;
 
 export type UpdateMatch = (fn: (m: Match) => void) => void;
 
-export default function MatchPage({ id, tab = 'dati' }: { id: string; tab?: string }) {
+export default function MatchPage({ id, tab = 'dati', sub }: { id: string; tab?: string; sub?: string }) {
   // Copia locale come fonte di verità mentre la pagina è aperta: ogni modifica
   // viene salvata subito su IndexedDB.
   const [match, setMatch] = useState<Match | null | undefined>(undefined);
@@ -52,6 +55,8 @@ export default function MatchPage({ id, tab = 'dati' }: { id: string; tab?: stri
         </Page>
       </>
     );
+
+  if (tab === 'segnapunti' && sub) return <Scorer match={match} gameId={sub} update={update} />;
 
   const t = matchTotals(match);
   const title = `${match.A.teamName || 'Squadra A'} – ${match.B.teamName || 'Squadra B'}`;
@@ -97,6 +102,7 @@ export default function MatchPage({ id, tab = 'dati' }: { id: string; tab?: stri
         {tab === 'formazioni' && <LineupTab match={match} update={update} />}
         {tab === 'risultati' && <ResultsTab match={match} update={update} />}
         {tab === 'foglio' && <SheetTab match={match} />}
+        {tab === 'medie' && <MatchStatsTab match={match} />}
       </Page>
     </>
   );

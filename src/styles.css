@@ -801,3 +801,468 @@ select.empty {
     print-color-adjust: exact;
   }
 }
+
+/* ------------------------------------------------------------ medie */
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.player-row > span:first-child {
+  flex: 1;
+}
+.avg-chip {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.filters {
+  margin-bottom: 12px;
+}
+@media (min-width: 500px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+table.stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+table.stats th,
+table.stats td {
+  padding: 8px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+table.stats th {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+table.stats .name {
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+table.stats th:first-child {
+  text-align: left;
+}
+table.stats .strong {
+  font-weight: 800;
+  color: var(--blue);
+}
+table.stats tr:last-child td {
+  border-bottom: 0;
+}
+
+.game-title .live {
+  margin-left: 8px;
+  color: var(--red);
+}
+.game-title .avgs {
+  margin-left: 8px;
+  font-weight: 400;
+}
+.scorer-btn {
+  margin-bottom: 6px;
+}
+.or {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 6px 0 8px;
+}
+.res:disabled {
+  opacity: 0.3;
+}
+.dialog.wide {
+  max-width: 820px;
+}
+
+/* ------------------------------------------------------------ segnapunti */
+
+.scorer {
+  --sc-bg: #0f1420;
+  --sc-panel: #1a2232;
+  --sc-key: #242e42;
+  --sc-text: #f3f5fa;
+  --sc-accent: #2fbf71;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sc-bg);
+  color: var(--sc-text);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sc-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.sc-top .back {
+  color: var(--sc-text);
+  font-size: 2rem;
+  text-decoration: none;
+  line-height: 1;
+  padding: 0 6px 4px 0;
+}
+.sc-top .btn.ghost {
+  color: var(--sc-text);
+  border-color: #3a4560;
+}
+.sc-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sc-title small {
+  opacity: 0.6;
+}
+.sc-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 8px;
+}
+.sc-panel {
+  background: var(--sc-panel);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+  border: 2px solid transparent;
+  min-width: 0;
+}
+.sc-panel.active {
+  border-color: var(--sc-accent);
+  background: #1c2c2a;
+}
+.sc-panel.winner {
+  border-color: #f5c542;
+}
+.sc-team {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-players {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-height: 1.3em;
+}
+.sc-players span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+.sc-players span.next {
+  opacity: 1;
+  color: var(--sc-accent);
+}
+.sc-players span.next::before {
+  content: '▶ ';
+  font-size: 0.7em;
+}
+.sc-remaining {
+  font-size: clamp(3rem, 15vw, 6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.sc-legs {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 4px 0;
+}
+.sc-legs span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #56617a;
+}
+.sc-legs span.on {
+  background: #f5c542;
+  border-color: #f5c542;
+}
+.sc-info {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.sc-hint {
+  margin-top: 4px;
+  font-weight: 800;
+  color: #f5c542;
+  font-size: 0.95rem;
+  min-height: 1.2em;
+}
+.sc-setup {
+  margin: 8px 8px 0;
+  padding: 8px 10px;
+  background: var(--sc-panel);
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+.sc-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.sc-setup-row + .sc-setup-row {
+  margin-top: 6px;
+}
+.sc-setup .segmented {
+  margin: 0;
+  flex: 1;
+  background: var(--sc-key);
+}
+.sc-setup .segmented button {
+  color: var(--sc-text);
+  min-height: 34px;
+}
+.sc-setup .segmented button.active {
+  background: var(--sc-accent);
+  color: #06210f;
+}
+.sc-setup .btn.ghost {
+  color: var(--sc-text);
+  border-color: #3a4560;
+}
+.sc-input {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px 8px 0;
+  padding: 6px 12px;
+  background: #000;
+  border-radius: 12px;
+}
+.sc-thrower {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  max-width: 35%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sc-value.placeholder {
+  opacity: 0.3;
+  font-size: 1.4rem;
+}
+.sc-after {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.sc-quick {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+.sc-quick button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #2b3a5a;
+  color: var(--sc-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0;
+}
+.sc-keypad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  padding: 8px;
+  min-height: 0;
+}
+.sc-keypad button {
+  border: 0;
+  border-radius: 12px;
+  background: var(--sc-key);
+  color: var(--sc-text);
+  font: inherit;
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 700;
+  min-height: 44px;
+}
+.sc-keypad button:active,
+.sc-quick button:active {
+  filter: brightness(1.4);
+}
+.sc-keypad button.fn {
+  font-size: 1rem;
+  background: #1b2333;
+}
+.sc-keypad button.fn:disabled {
+  opacity: 0.4;
+}
+.sc-keypad button.ok {
+  background: var(--sc-accent);
+  color: #06210f;
+  font-size: 1.2rem;
+}
+.sc-keypad button.bust {
+  color: #ff8a80;
+}
+.sc-over {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 8px;
+}
+.sc-over-title {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #f5c542;
+  margin-bottom: 12px;
+}
+.sc-over .table-wrap {
+  color: var(--text);
+}
+.sc-over-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+.scorer .dialog {
+  color: var(--text);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  background: #c62828;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  z-index: 200;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.sc-log {
+  display: none;
+  margin: 8px;
+  overflow: auto;
+  min-height: 0;
+  background: var(--sc-panel);
+  border-radius: 12px;
+}
+.sc-log table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sc-log td {
+  text-align: center;
+  padding: 6px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-bottom: 1px solid #253048;
+}
+.sc-log td.left {
+  opacity: 0.6;
+  font-weight: 400;
+}
+.sc-log td.darts {
+  font-size: 0.75rem;
+  opacity: 0.4;
+  width: 40px;
+}
+
+/* tablet orizzontale: pannelli e lavagna a sinistra, tastierino a destra */
+@media (min-width: 900px) and (orientation: landscape) {
+  .scorer {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 4px;
+  }
+  .sc-top {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .sc-panels {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .sc-setup,
+  .sc-log {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+  .sc-log {
+    display: block;
+    align-self: stretch;
+  }
+  .sc-input {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+    align-self: start;
+  }
+  .sc-quick {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .sc-quick button {
+    min-height: 52px;
+    font-size: 1.05rem;
+  }
+  .sc-keypad {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .sc-over {
+    grid-column: 1 / 3;
+    grid-row: 2 / 4;
+  }
+  .sc-remaining {
+    font-size: 7rem;
+  }
+}

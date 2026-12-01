@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { deletePlayer, deleteTeam, savePlayer, saveTeam } from '../db';
-import { usePlayers, useTeam } from '../hooks';
+import { useMatches, usePlayers, useTeam } from '../hooks';
+import { average, collectStats, fmtAvg } from '../domain/stats';
 import { navigate } from '../router';
 import { Empty, Header, Page } from '../components/Layout';
 import type { Player } from '../domain/types';
@@ -11,6 +12,7 @@ export default function TeamPage({ id }: { id: string }) {
   const [name, setName] = useState('');
   const [cardNo, setCardNo] = useState('');
   const [editing, setEditing] = useState<Player | null>(null);
+  const stats = collectStats(useMatches() ?? []);
 
   if (team === undefined) return null;
   if (!team || team.deleted)
@@ -55,7 +57,9 @@ export default function TeamPage({ id }: { id: string }) {
         }
       />
       <Page>
-        <h2>Giocatori ({players?.length ?? 0})</h2>
+        <h2>
+          Giocatori ({players?.length ?? 0}) <small className="muted">· media a 3 freccette</small>
+        </h2>
         <form className="inline-form" onSubmit={add}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome e cognome" />
           <input
@@ -101,6 +105,9 @@ export default function TeamPage({ id }: { id: string }) {
                   {p.name}
                   {p.cardNo && <small> · {p.cardNo}</small>}
                 </span>
+                {stats.get(p.id)?.darts ? (
+                  <span className="avg-chip">{fmtAvg(average(stats.get(p.id)!.points, stats.get(p.id)!.darts))}</span>
+                ) : null}
                 <button
                   className="btn ghost danger small"
                   onClick={() => confirm(`Eliminare ${p.name}?`) && deletePlayer(p.id)}

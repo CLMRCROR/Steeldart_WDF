@@ -22,6 +22,10 @@ export function usePlayers(teamId: string | null | undefined): Player[] | undefi
   );
 }
 
+export function useAllPlayers(): Player[] | undefined {
+  return useLiveQuery(async () => (await db.players.toArray()).filter((p) => !p.deleted));
+}
+
 /** Tutti i giocatori (anche eliminati) per risolvere i nomi nei fogli partita storici */
 export function usePlayerNames(): (id: string | null | undefined) => string {
   const players = useLiveQuery(() => db.players.toArray()) ?? [];

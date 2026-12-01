@@ -23,6 +23,9 @@ export default function HomePage() {
             <a className="btn ghost" href="#/squadre">
               Squadre
             </a>
+            <a className="btn ghost" href="#/statistiche">
+              Medie
+            </a>
             <a className="btn ghost" href="#/backup">
               Backup
             </a>
