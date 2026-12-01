@@ -1,0 +1,15 @@
+// Configurazione Cloudflare del server (API + database D1).
+// Il Worker (codice dell'API) arriverà nella fase successiva.
+{
+  "name": "steeldart-api",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "steeldart",
+      // da sostituire con l'id restituito da: npx wrangler d1 create steeldart
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

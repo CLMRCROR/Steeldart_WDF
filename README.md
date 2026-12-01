@@ -81,7 +81,13 @@ Struttura:
 - `src/db.ts` – database locale (Dexie / IndexedDB) e backup
 - `src/pages/` – schermate
 
-## Prossimo passo: server su Cloudflare
+## Server su Cloudflare
+
+- Database **D1** (SQLite): schema in `server/migrations`, conversione dati in `server/src/rows.ts`,
+  documentazione in [`docs/database-d1.md`](docs/database-d1.md).
+- Accesso con codice via email (Resend): [`docs/autenticazione.md`](docs/autenticazione.md).
+
+### Piano
 
 Il modello dati è già predisposto per la sincronizzazione: ID UUID generati sul dispositivo,
 `updatedAt` su ogni record e cancellazioni logiche (`deleted`). L'idea è:
