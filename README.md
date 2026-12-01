@@ -10,6 +10,19 @@ da telefono o tablet. È una **PWA**: si installa dal browser ("Aggiungi a scher
   punti in classifica (punti per vittoria/sconfitta, default 2–0, oppure somma dei punti del foglio partita).
 - **Squadre e giocatori**: ogni squadra è iscritta a un campionato e a un girone; anagrafica giocatori
   con nome e numero di tessera (facoltativo).
+- **Utenti e ruoli** (sezione Profilo): organizzatori (di tutti i campionati o di uno solo) e capitani
+  (legati alla squadra e, se vuoi, al giocatore della rosa), ognuno con la propria email.
+  - organizzatore: gestisce campionati, squadre, utenti e partite; convalida e riapre i risultati;
+  - capitano: gestisce la rosa della propria squadra, crea e compila le partite della propria squadra,
+    conferma o contesta il risultato;
+  - pubblico: sola lettura.
+  Finché non c'è il server si sceglie in Profilo chi sta usando il dispositivo («Amministratore locale»
+  ha tutti i permessi); con il server l'accesso sarà con codice via email (vedi `docs/autenticazione.md`).
+- **Conferma del risultato** (scheda Foglio), al posto delle firme: conferma del capitano A e del
+  capitano B, poi convalida dell'organizzatore. Dopo la prima conferma la partita è bloccata; chi ha
+  confermato può ritirare la conferma, il capitano avversario può contestare (con motivazione),
+  l'organizzatore può riaprire. Le conferme compaiono anche sul foglio stampato. Nel campionato si può
+  scegliere di contare in classifica solo le partite convalidate.
 - **Partita**: si crea dentro un campionato; si scelgono solo squadre iscritte (dello stesso girone);
   fase regionale e girone vengono compilati in automatico.
 - **Classifiche** per campionato e girone:
@@ -62,6 +75,8 @@ npm run preview    # prova la build (service worker incluso)
 
 Struttura:
 
+- `src/domain/permissions.ts`, `src/domain/approval.ts` – ruoli, permessi e conferme (saranno usati
+  identici anche dal server)
 - `src/domain/` – modello dati, regole del foglio partita, logica 501 (`darts.ts`) e statistiche (`stats.ts`), tutto testato
 - `src/db.ts` – database locale (Dexie / IndexedDB) e backup
 - `src/pages/` – schermate

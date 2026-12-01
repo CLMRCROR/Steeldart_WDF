@@ -34,6 +34,8 @@ export interface Championship {
   /** Gironi previsti, es. ["A", "B"] */
   gironi: string[];
   standings: StandingsRules;
+  /** Se vero, le classifiche contano solo le partite convalidate dall'organizzatore */
+  onlyValidated?: boolean;
   updatedAt: number;
   deleted?: boolean;
 }
@@ -46,6 +48,45 @@ export interface Team {
   girone?: string;
   updatedAt: number;
   deleted?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Utenti e ruoli (il login via email arriverà con il server)
+// ---------------------------------------------------------------------------
+
+export type Role = 'organizzatore' | 'capitano';
+
+export interface AppUser {
+  id: string;
+  name: string;
+  /** Email usata per l'accesso (codice inviato via email) */
+  email: string;
+  role: Role;
+  /** Organizzatore: campionato gestito (vuoto = tutti). Capitano: campionato della squadra */
+  championshipId?: string;
+  /** Capitano: squadra */
+  teamId?: string;
+  /** Capitano: giocatore della rosa corrispondente (facoltativo) */
+  playerId?: string;
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+/** Firma digitale semplificata: chi e quando */
+export interface Signature {
+  userId?: string;
+  name: string;
+  at: number;
+}
+
+/** Conferme del risultato: sostituiscono le firme dei capitani sul foglio */
+export interface MatchApproval {
+  A?: Signature;
+  B?: Signature;
+  /** Convalida dell'organizzatore: il risultato diventa ufficiale */
+  validated?: Signature;
+  /** Contestazione di un capitano */
+  contested?: Signature & { side?: SideKey; note: string };
 }
 
 export type Block = 'singoli' | 'doppi' | 'team';
@@ -127,5 +168,8 @@ export interface Match {
   B: MatchSide;
   games: Game[];
   status: MatchStatus;
+  approval?: MatchApproval;
+  /** Utente che ha creato la partita */
+  createdBy?: string;
   deleted?: boolean;
 }

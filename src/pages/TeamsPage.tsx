@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { saveTeam } from '../db';
-import { useChampionships, useTeams } from '../hooks';
+import { useChampionships, useCurrentUser, useTeams } from '../hooks';
+import { canManageTeam } from '../domain/permissions';
 import { Empty, Header, Page } from '../components/Layout';
 import ChampionshipSelect, { rememberedChampionship } from '../components/ChampionshipSelect';
 import type { Team } from '../domain/types';
@@ -12,6 +13,7 @@ export default function TeamsPage() {
   const [name, setName] = useState('');
   const [girone, setGirone] = useState('');
   const current = championships?.find((c) => c.id === champ);
+  const me = useCurrentUser() ?? null;
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -40,7 +42,7 @@ export default function TeamsPage() {
         ) : (
           <>
             <ChampionshipSelect value={champ} onChange={setChamp} allowAll />
-            {champ ? (
+            {champ && !canManageTeam(me, null, champ) ? null : champ ? (
               <form className="inline-form spaced" onSubmit={add}>
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome nuova squadra" />
                 <input
@@ -51,7 +53,9 @@ export default function TeamsPage() {
                   list="gironi"
                 />
                 <datalist id="gironi">
-                  {current?.gironi.map((g) => <option key={g} value={g} />)}
+                  {current?.gironi.map((g) => (
+                    <option key={g} value={g} />
+                  ))}
                 </datalist>
                 <button className="btn primary" disabled={!name.trim()}>
                   Aggiungi

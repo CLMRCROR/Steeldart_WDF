@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createGames,
-  emptySide,
-  isValidResult,
-  matchTotals,
-  possibleResults,
-  teamPoints,
-  validateSide,
-} from './rules';
+import { createGames, emptySide, isValidResult, matchTotals, possibleResults, teamPoints, validateSide } from './rules';
 import type { Lineup, Match } from './types';
 
 function makeMatch(A?: Partial<Lineup>, B?: Partial<Lineup>): Match {

@@ -103,7 +103,10 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
   const answer = useCallback(
     (n: number) => {
       if (!pending || pending.disabled?.(n) || !pending.choices.includes(n)) return;
-      submit(pending.score, pending.step === 'darts' ? { ...pending.opts, darts: n } : { ...pending.opts, dartsAtDouble: n });
+      submit(
+        pending.score,
+        pending.step === 'darts' ? { ...pending.opts, darts: n } : { ...pending.opts, dartsAtDouble: n },
+      );
     },
     [pending, submit],
   );
@@ -146,7 +149,7 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
   if (!game || !view) return <p className="empty">Incontro non trovato.</p>;
 
   const won = legsWon(game);
-  const legNo = (view.legs?.length ?? 1);
+  const legNo = view.legs?.length ?? 1;
   const back = `#/partita/${match.id}/risultati`;
   const legStarted = (leg?.visits.length ?? 0) > 0;
   const isDoubles = game.block === 'doppi';
@@ -198,7 +201,9 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
           ‹
         </a>
         <div className="sc-title">
-          <b>{BLOCK_LABEL[game.block]} · {gameTitle(game)}</b>
+          <b>
+            {BLOCK_LABEL[game.block]} · {gameTitle(game)}
+          </b>
           <small>
             501 double out · best of {game.bestOf} · {winner ? 'concluso' : `leg ${legNo}`}
           </small>
@@ -245,7 +250,16 @@ export default function Scorer({ match, gameId, update }: { match: Match; gameId
                     })
                   }
                 >
-                  {names(s === 'A' ? (leg.swapA ? [...players.A].reverse() : players.A) : leg.swapB ? [...players.B].reverse() : players.B)} ⇄
+                  {names(
+                    s === 'A'
+                      ? leg.swapA
+                        ? [...players.A].reverse()
+                        : players.A
+                      : leg.swapB
+                        ? [...players.B].reverse()
+                        : players.B,
+                  )}{' '}
+                  ⇄
                 </button>
               </div>
             ))}

@@ -72,7 +72,10 @@ export default function StatsTable({
               <td>
                 {s.doubleDarts > 0 && (
                   <>
-                    {fmtPct(checkoutPct(s))} <small className="muted">{s.checkouts}/{s.doubleDarts}</small>
+                    {fmtPct(checkoutPct(s))}{' '}
+                    <small className="muted">
+                      {s.checkouts}/{s.doubleDarts}
+                    </small>
                   </>
                 )}
               </td>

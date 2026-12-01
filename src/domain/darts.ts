@@ -56,7 +56,8 @@ const CHECKOUTS: Map<number, { darts: Dart[]; cost: number }> = (() => {
   const consider = (darts: Dart[]) => {
     const total = darts.reduce((s, d) => s + d.value, 0);
     const last = darts[darts.length - 1];
-    const cost = darts.length * 10000 + doubleRank(last) * 100 + darts.slice(0, -1).reduce((s, d) => s + setupPenalty(d), 0);
+    const cost =
+      darts.length * 10000 + doubleRank(last) * 100 + darts.slice(0, -1).reduce((s, d) => s + setupPenalty(d), 0);
     const cur = best.get(total);
     if (!cur || cost < cur.cost) best.set(total, { darts, cost });
   };
@@ -170,7 +171,12 @@ export function maxDartsAtDouble(rem: number): number {
 }
 
 /** Freccette al doppio possibili per una visita (0 = non serve chiederlo) */
-export function doubleAttemptsRange(rem: number, score: number, outcome: VisitOutcome, checkoutDarts?: number): { min: number; max: number } {
+export function doubleAttemptsRange(
+  rem: number,
+  score: number,
+  outcome: VisitOutcome,
+  checkoutDarts?: number,
+): { min: number; max: number } {
   const max = maxDartsAtDouble(rem);
   if (max === 0) return { min: 0, max: 0 };
   if (outcome.kind === 'checkout') {

@@ -3,7 +3,7 @@ import HomePage from './pages/HomePage';
 import TeamsPage from './pages/TeamsPage';
 import TeamPage from './pages/TeamPage';
 import MatchPage from './pages/MatchPage';
-import BackupPage from './pages/BackupPage';
+import ProfilePage from './pages/ProfilePage';
 import RankingsPage from './pages/RankingsPage';
 import ChampionshipsPage from './pages/ChampionshipsPage';
 import ChampionshipPage from './pages/ChampionshipPage';
@@ -21,8 +21,9 @@ export default function App() {
     case 'classifiche':
     case 'statistiche':
       return <RankingsPage />;
+    case 'profilo':
     case 'backup':
-      return <BackupPage />;
+      return <ProfilePage />;
     default:
       return <HomePage />;
   }

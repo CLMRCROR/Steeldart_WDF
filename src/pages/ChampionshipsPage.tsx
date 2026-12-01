@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { saveChampionship } from '../db';
-import { useChampionships, useTeams } from '../hooks';
+import { useChampionships, useCurrentUser, useTeams } from '../hooks';
+import { canManageAll } from '../domain/permissions';
 import { navigate } from '../router';
 import { Empty, Header, Page } from '../components/Layout';
 
@@ -10,6 +11,7 @@ export default function ChampionshipsPage() {
   const list = useChampionships();
   const teams = useTeams() ?? [];
   const [name, setName] = useState('');
+  const me = useCurrentUser() ?? null;
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -23,19 +25,19 @@ export default function ChampionshipsPage() {
     <>
       <Header title="Campionati" />
       <Page nav>
-        <form className="inline-form" onSubmit={add}>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Es. Campionato a Squadre – Lombardia"
-          />
-          <button className="btn primary" disabled={!name.trim()}>
-            Crea
-          </button>
-        </form>
-        {list && list.length === 0 && (
-          <Empty>Nessun campionato. Crea il campionato, poi iscrivi le squadre.</Empty>
+        {canManageAll(me) && (
+          <form className="inline-form" onSubmit={add}>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Es. Campionato a Squadre – Lombardia"
+            />
+            <button className="btn primary" disabled={!name.trim()}>
+              Crea
+            </button>
+          </form>
         )}
+        {list && list.length === 0 && <Empty>Nessun campionato. Crea il campionato, poi iscrivi le squadre.</Empty>}
         <ul className="list">
           {list?.map((c) => {
             const n = teams.filter((t) => t.championshipId === c.id).length;

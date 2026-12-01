@@ -14,11 +14,24 @@ const champ: Championship = {
   standings: { mode: 'vittorie', win: 2, loss: 0 },
   updatedAt: 0,
 };
-const teams: Team[] = ['t1', 't2', 't3'].map((id) => ({ id, name: id.toUpperCase(), championshipId: 'c1', girone: 'A', updatedAt: 0 }));
+const teams: Team[] = ['t1', 't2', 't3'].map((id) => ({
+  id,
+  name: id.toUpperCase(),
+  championshipId: 'c1',
+  girone: 'A',
+  updatedAt: 0,
+}));
 teams.push({ id: 'x', name: 'Altro campionato', championshipId: 'c2', updatedAt: 0 });
 
 /** Partita conclusa: `home` vince singoli/doppi secondo i parametri, team 5-4 per chi indicato */
-function played(id: string, home: string, away: string, singoliHome: number, doppiHome: number, teamWinsHome: number): Match {
+function played(
+  id: string,
+  home: string,
+  away: string,
+  singoliHome: number,
+  doppiHome: number,
+  teamWinsHome: number,
+): Match {
   const A = emptySide();
   const B = emptySide();
   A.teamId = home;
@@ -37,12 +50,29 @@ function played(id: string, home: string, away: string, singoliHome: number, dop
   set('singoli', singoliHome, 4, 1);
   set('doppi', doppiHome, 4, 2);
   set('team', teamWinsHome, 2, 1);
-  return { id, championshipId: 'c1', createdAt: 0, updatedAt: 0, faseRegionale: '', girone: 'A', data: '', giornata: '', A, B, games, status: 'conclusa' };
+  return {
+    id,
+    championshipId: 'c1',
+    createdAt: 0,
+    updatedAt: 0,
+    faseRegionale: '',
+    girone: 'A',
+    data: '',
+    giornata: '',
+    A,
+    B,
+    games,
+    status: 'conclusa',
+  };
 }
 
 describe('classifica squadre', () => {
   // t1 batte t2 6-3 (2+2+2), t2 batte t3 5-4, t3 batte t1 9-0
-  const matches = [played('m1', 't1', 't2', 2, 2, 5), played('m2', 't2', 't3', 2, 1, 5), played('m3', 't3', 't1', 3, 3, 9)];
+  const matches = [
+    played('m1', 't1', 't2', 2, 2, 5),
+    played('m2', 't2', 't3', 2, 1, 5),
+    played('m3', 't3', 't1', 3, 3, 9),
+  ];
 
   it('vittorie = 2 punti, spareggio per differenza punti partita', () => {
     const rows = teamStandings(champ, teams, matches);
@@ -59,6 +89,15 @@ describe('classifica squadre', () => {
       ['t2', 8],
       ['t1', 6],
     ]);
+  });
+
+  it('solo partite convalidate, se richiesto', () => {
+    const only = { ...champ, onlyValidated: true };
+    expect(teamStandings(only, teams, matches).every((r) => r.played === 0)).toBe(true);
+    const ok = { ...matches[0], approval: { validated: { name: 'Org', at: 0 } } };
+    const rows = teamStandings(only, teams, [ok, matches[1], matches[2]]);
+    expect(rows.find((r) => r.teamId === 't1')!.played).toBe(1);
+    expect(rows.find((r) => r.teamId === 't3')!.played).toBe(0);
   });
 
   it('ignora le partite non concluse', () => {

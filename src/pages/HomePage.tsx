@@ -1,6 +1,8 @@
 import { createMatch } from '../db';
 import { matchTotals } from '../domain/rules';
-import { useChampionships, useMatches } from '../hooks';
+import { useChampionships, useCurrentUser, useMatches } from '../hooks';
+import { APPROVAL_LABEL, approvalState } from '../domain/approval';
+import { canCreateMatch } from '../domain/permissions';
 import { useState } from 'react';
 import ChampionshipSelect, { rememberedChampionship } from '../components/ChampionshipSelect';
 import { navigate } from '../router';
@@ -13,13 +15,14 @@ export default function HomePage() {
   const championships = useChampionships();
   const [champ, setChamp] = useState(rememberedChampionship);
   const matches = all?.filter((m) => !champ || m.championshipId === champ);
+  const me = useCurrentUser();
 
   async function nuova() {
     if (!champ) {
       alert('Scegli prima il campionato della partita.');
       return;
     }
-    const id = await createMatch(champ);
+    const id = await createMatch(champ, me?.id);
     navigate(`/partita/${id}/dati`);
   }
 
@@ -29,16 +32,17 @@ export default function HomePage() {
       <Page nav>
         {championships && championships.length === 0 ? (
           <div className="banner">
-            <b>Benvenuto!</b> Per iniziare: <a href="#/campionati">crea il campionato</a>, poi iscrivi le squadre
-            con i giocatori e infine crea la partita. Oppure importa un file dalla sezione{' '}
-            <a href="#/backup">Backup</a>.
+            <b>Benvenuto!</b> Per iniziare: <a href="#/campionati">crea il campionato</a>, poi iscrivi le squadre con i
+            giocatori e infine crea la partita. Oppure importa un file dalla sezione <a href="#/profilo">Profilo</a>.
           </div>
         ) : (
           <>
             <ChampionshipSelect value={champ} onChange={setChamp} allowAll />
-            <button className="btn primary block spaced" onClick={nuova} disabled={!champ}>
-              + Nuova partita
-            </button>
+            {canCreateMatch(me ?? null, champ) && (
+              <button className="btn primary block spaced" onClick={nuova}>
+                + Nuova partita
+              </button>
+            )}
           </>
         )}
         {matches && matches.length === 0 && championships?.length !== 0 && <Empty>Nessuna partita.</Empty>}
@@ -47,7 +51,10 @@ export default function HomePage() {
             const t = matchTotals(m);
             return (
               <li key={m.id}>
-                <a href={`#/partita/${m.id}/${m.status === 'formazioni' ? 'formazioni' : 'risultati'}`} className="match-row">
+                <a
+                  href={`#/partita/${m.id}/${m.status === 'formazioni' ? 'formazioni' : 'risultati'}`}
+                  className="match-row"
+                >
                   <div className="match-teams">
                     <span className={t.winner === 'A' ? 'win' : ''}>{m.A.teamName || 'Squadra A'}</span>
                     <strong className="score">
@@ -59,7 +66,11 @@ export default function HomePage() {
                     {new Date(m.data).toLocaleDateString('it-IT')}
                     {m.giornata && ` · Giornata ${m.giornata}`}
                     {m.girone && ` · Girone ${m.girone}`}
-                    <span className={`badge ${m.status}`}>{STATUS_LABEL[m.status]}</span>
+                    {m.status === 'conclusa' ? (
+                      <span className={`badge ap-${approvalState(m)}`}>{APPROVAL_LABEL[approvalState(m)]}</span>
+                    ) : (
+                      <span className={`badge ${m.status}`}>{STATUS_LABEL[m.status]}</span>
+                    )}
                   </div>
                 </a>
               </li>

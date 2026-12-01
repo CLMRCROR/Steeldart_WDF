@@ -22,7 +22,7 @@ const NAV = [
   ['classifiche', 'Classifiche', '🏆'],
   ['squadre', 'Squadre', '👥'],
   ['campionati', 'Campionati', '📋'],
-  ['backup', 'Backup', '💾'],
+  ['profilo', 'Profilo', '👤'],
 ] as const;
 
 /** Barra di navigazione in basso, per le sezioni principali */

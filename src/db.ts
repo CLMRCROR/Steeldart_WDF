@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { createGames, emptySide, matchTotals } from './domain/rules';
-import type { Championship, Match, MatchStatus, Player, Team } from './domain/types';
+import type { AppUser, Championship, Match, MatchStatus, Player, Team } from './domain/types';
 
 // Database locale (IndexedDB) sul dispositivo: l'app funziona interamente offline.
 export const db = new Dexie('steeldart-wdf') as Dexie & {
@@ -8,6 +8,9 @@ export const db = new Dexie('steeldart-wdf') as Dexie & {
   teams: EntityTable<Team, 'id'>;
   players: EntityTable<Player, 'id'>;
   matches: EntityTable<Match, 'id'>;
+  users: EntityTable<AppUser, 'id'>;
+  /** Impostazioni di questo dispositivo (non sincronizzate) */
+  settings: EntityTable<{ key: string; value: unknown }, 'key'>;
 };
 
 db.version(1).stores({
@@ -22,8 +25,56 @@ db.version(2).stores({
   matches: 'id, championshipId, data, updatedAt, status',
 });
 
+db.version(3).stores({
+  users: 'id, email, role, teamId, championshipId, updatedAt',
+  settings: 'key',
+});
+
 export const uid = () => crypto.randomUUID();
 const now = () => Date.now();
+
+// ---------------------------------------------------------------- utenti
+
+/**
+ * Identità usata finché non c'è il login: tutti i permessi, solo su questo dispositivo.
+ * Con il server l'identità arriverà dal login via email.
+ */
+export const LOCAL_ADMIN: AppUser = {
+  id: 'local-admin',
+  name: 'Amministratore locale',
+  email: '',
+  role: 'organizzatore',
+  updatedAt: 0,
+};
+export const PUBLIC_VIEWER = 'pubblico';
+
+export async function saveUser(u: Partial<AppUser> & Pick<AppUser, 'name' | 'email' | 'role'>): Promise<string> {
+  const id = u.id ?? uid();
+  const email = u.email.trim().toLowerCase();
+  const clash = (await db.users.where('email').equals(email).toArray()).find((x) => x.id !== id && !x.deleted);
+  if (clash) throw new Error(`L'email ${email} è già usata da ${clash.name}`);
+  await db.users.put({
+    id,
+    name: u.name.trim(),
+    email,
+    role: u.role,
+    championshipId: u.championshipId || undefined,
+    teamId: u.role === 'capitano' ? u.teamId || undefined : undefined,
+    playerId: u.role === 'capitano' ? u.playerId || undefined : undefined,
+    updatedAt: now(),
+  });
+  return id;
+}
+
+export async function deleteUser(id: string) {
+  await db.users.update(id, { deleted: true, updatedAt: now() });
+}
+
+/** Chi sta usando il dispositivo: id utente, 'pubblico', oppure undefined = amministratore locale */
+export async function setCurrentUser(id: string | undefined) {
+  if (id) await db.settings.put({ key: 'currentUserId', value: id });
+  else await db.settings.delete('currentUserId');
+}
 
 // ---------------------------------------------------------------- campionati
 
@@ -46,6 +97,7 @@ export async function saveChampionship(c: Partial<Championship> & { name: string
     area: (c.area ?? prev?.area ?? '').trim(),
     gironi: c.gironi ?? prev?.gironi ?? [],
     standings: c.standings ?? prev?.standings ?? { ...DEFAULT_STANDINGS },
+    onlyValidated: c.onlyValidated ?? prev?.onlyValidated,
     updatedAt: now(),
   });
   return id;
@@ -79,7 +131,13 @@ export async function deleteTeam(id: string) {
 
 export async function savePlayer(p: Partial<Player> & { teamId: string; name: string }): Promise<string> {
   const id = p.id ?? uid();
-  await db.players.put({ id, teamId: p.teamId, name: p.name.trim(), cardNo: p.cardNo?.trim() || undefined, updatedAt: now() });
+  await db.players.put({
+    id,
+    teamId: p.teamId,
+    name: p.name.trim(),
+    cardNo: p.cardNo?.trim() || undefined,
+    updatedAt: now(),
+  });
   return id;
 }
 
@@ -89,12 +147,13 @@ export async function deletePlayer(id: string) {
 
 // ---------------------------------------------------------------- partite
 
-export async function createMatch(championshipId?: string): Promise<string> {
+export async function createMatch(championshipId?: string, createdBy?: string): Promise<string> {
   const t = now();
   const c = championshipId ? await db.championships.get(championshipId) : undefined;
   const m: Match = {
     id: uid(),
     championshipId,
+    createdBy,
     createdAt: t,
     updatedAt: t,
     faseRegionale: c?.area ?? '',
@@ -131,9 +190,10 @@ export async function deleteMatch(id: string) {
 
 export interface Backup {
   app: 'steeldart-wdf';
-  version: 1 | 2;
+  version: number;
   exportedAt: string;
   championships?: Championship[];
+  users?: AppUser[];
   teams: Team[];
   players: Player[];
   matches: Match[];
@@ -142,9 +202,10 @@ export interface Backup {
 export async function exportBackup(): Promise<Backup> {
   return {
     app: 'steeldart-wdf',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     championships: await db.championships.toArray(),
+    users: await db.users.toArray(),
     teams: await db.teams.toArray(),
     players: await db.players.toArray(),
     matches: await db.matches.toArray(),
@@ -155,9 +216,10 @@ export async function exportBackup(): Promise<Backup> {
 export async function importBackup(data: Backup): Promise<number> {
   if (data?.app !== 'steeldart-wdf') throw new Error('File di backup non valido');
   let changed = 0;
-  await db.transaction('rw', [db.championships, db.teams, db.players, db.matches], async () => {
+  await db.transaction('rw', [db.championships, db.users, db.teams, db.players, db.matches], async () => {
     for (const [table, rows] of [
       [db.championships, data.championships],
+      [db.users, data.users],
       [db.teams, data.teams],
       [db.players, data.players],
       [db.matches, data.matches],

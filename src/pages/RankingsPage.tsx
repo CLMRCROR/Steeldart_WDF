@@ -24,7 +24,12 @@ export default function RankingsPage() {
 
   const champ = championships?.find((c) => c.id === champId);
   const gironi = champ
-    ? [...new Set([...champ.gironi, ...teams.filter((t) => t.championshipId === champ.id && t.girone).map((t) => t.girone!)])]
+    ? [
+        ...new Set([
+          ...champ.gironi,
+          ...teams.filter((t) => t.championshipId === champ.id && t.girone).map((t) => t.girone!),
+        ]),
+      ]
     : [];
   const g = gironi.includes(girone) ? girone : '';
 
@@ -62,7 +67,9 @@ export default function RankingsPage() {
               ))}
             </div>
 
-            {champ && view === 'squadre' && <TeamTable rows={teamStandings(champ, teams, matches, g || undefined)} mode={champ.standings.mode} />}
+            {champ && view === 'squadre' && (
+              <TeamTable rows={teamStandings(champ, teams, matches, g || undefined)} mode={champ.standings.mode} />
+            )}
 
             {champ && view === 'giocatori' && (
               <>
@@ -113,8 +120,8 @@ export default function RankingsPage() {
                   teamOf={(p) => teamById.get(playerTeam.get(p) ?? '')?.name ?? ''}
                 />
                 <p className="hint small">
-                  Incontri e legs contano tutti i risultati del foglio; media, first 9 e % di chiusura solo gli
-                  incontri giocati con il segnapunti.
+                  Incontri e legs contano tutti i risultati del foglio; media, first 9 e % di chiusura solo gli incontri
+                  giocati con il segnapunti.
                 </p>
               </>
             )}
@@ -171,8 +178,8 @@ function TeamTable({ rows, mode }: { rows: ReturnType<typeof teamStandings>; mod
         </table>
       </div>
       <p className="hint small">
-        {mode === 'vittorie' ? 'Punti per vittoria/sconfitta' : 'Punti = somma dei punti del foglio partita'} (si
-        cambia nella scheda del campionato). Contano solo le partite concluse.
+        {mode === 'vittorie' ? 'Punti per vittoria/sconfitta' : 'Punti = somma dei punti del foglio partita'} (si cambia
+        nella scheda del campionato). Contano solo le partite concluse.
       </p>
     </>
   );

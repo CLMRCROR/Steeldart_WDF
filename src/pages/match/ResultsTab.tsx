@@ -22,7 +22,15 @@ export function gameTitle(g: Game): string {
   return `${slotLabel('A', gameSlot(g, 'A'))} – ${slotLabel('B', gameSlot(g, 'B'))}`;
 }
 
-export default function ResultsTab({ match, update }: { match: Match; update: UpdateMatch }) {
+export default function ResultsTab({
+  match,
+  update,
+  canEdit = true,
+}: {
+  match: Match;
+  update: UpdateMatch;
+  canEdit?: boolean;
+}) {
   const nameOf = usePlayerNames();
   const [open, setOpen] = useState<string | null>(null);
   const [sub, setSub] = useState<{ gameId: string; side: SideKey } | null>(null);
@@ -111,7 +119,9 @@ export default function ResultsTab({ match, update }: { match: Match; update: Up
         <div className="banner success">
           Partita conclusa: <b>{match[totals.winner!].teamName || `Squadra ${totals.winner}`}</b> vince{' '}
           {totals.points.A}–{totals.points.B} (legs {totals.legs.A}–{totals.legs.B}).{' '}
-          <a href={`#/partita/${match.id}/foglio`}>Vedi il foglio partita</a>
+          <a href={`#/partita/${match.id}/foglio`}>
+            {canEdit ? 'Vai al foglio per la conferma dei capitani ›' : 'Vedi il foglio partita'}
+          </a>
         </div>
       )}
 
@@ -150,11 +160,7 @@ function GameCard({
   const names = (side: SideKey) => {
     const ps = gamePlayers(match, game, side);
     const subbed = side === 'A' ? game.overrideA : game.overrideB;
-    return (
-      <span className={subbed?.length ? 'subbed' : ''}>
-        {ps.map((p) => nameOf(p) || '—').join(' / ')}
-      </span>
-    );
+    return <span className={subbed?.length ? 'subbed' : ''}>{ps.map((p) => nameOf(p) || '—').join(' / ')}</span>;
   };
   const hasReserves = (side: SideKey) => match[side].lineup.riserve.some(Boolean);
   const scored = game.legs?.some((l) => l.visits.length);
@@ -243,7 +249,12 @@ function SubstitutionDialog({
     m.games.filter(
       (g) =>
         g.id === game.id ||
-        (following && game.block === 'team' && g.block === 'team' && g.index > game.index && gameSlot(g, side) === slot && g.legsA == null),
+        (following &&
+          game.block === 'team' &&
+          g.block === 'team' &&
+          g.index > game.index &&
+          gameSlot(g, side) === slot &&
+          g.legsA == null),
     );
 
   function apply(m: Match, value: (PlayerId | null)[]) {
@@ -269,12 +280,10 @@ function SubstitutionDialog({
         {players.map((p, i) => (
           <label key={i} className="field">
             <span>
-              {game.block === 'team' ? slotLabel(side, slot) : `Giocatore ${i + 1}`} (in formazione: {nameOf(original[i])})
+              {game.block === 'team' ? slotLabel(side, slot) : `Giocatore ${i + 1}`} (in formazione:{' '}
+              {nameOf(original[i])})
             </span>
-            <select
-              value={p ?? ''}
-              onChange={(e) => setPlayers(players.map((x, k) => (k === i ? e.target.value : x)))}
-            >
+            <select value={p ?? ''} onChange={(e) => setPlayers(players.map((x, k) => (k === i ? e.target.value : x)))}>
               {original[i] && <option value={original[i]!}>{nameOf(original[i])}</option>}
               {reserves.map((r) => (
                 <option key={r} value={r}>

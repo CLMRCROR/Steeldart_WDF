@@ -89,7 +89,7 @@ describe('segnapunti', () => {
     expect(currentLeg(g)!.starter).toBe('B');
   });
 
-  it('chiude l\'incontro al raggiungimento delle legs necessarie', () => {
+  it("chiude l'incontro al raggiungimento delle legs necessarie", () => {
     const g = newGame('T1'); // best of 3
     nineDarter(g);
     // seconda leg: inizia B, ma vince A
@@ -209,4 +209,3 @@ describe('percentuale di chiusura', () => {
     expect(h.legs![0].visits[0].dartsAtDouble).toBeUndefined();
   });
 });
-

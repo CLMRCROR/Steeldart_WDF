@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { deleteChampionship, saveChampionship } from '../db';
 import type { Championship, ChampionshipKind } from '../domain/types';
-import { useChampionship, useTeams } from '../hooks';
+import { useChampionship, useCurrentUser, useTeams } from '../hooks';
+import { canManageAll, canManageChampionship } from '../domain/permissions';
 import { navigate } from '../router';
 import { Empty, Header, Page } from '../components/Layout';
 import { KIND_LABEL } from './ChampionshipsPage';
@@ -12,6 +13,7 @@ export default function ChampionshipPage({ id }: { id: string }) {
   const teams = (useTeams() ?? []).filter((t) => t.championshipId === id);
   const [c, setC] = useState<Championship | null>(null);
   const [gironiText, setGironiText] = useState('');
+  const me = useCurrentUser() ?? null;
 
   useEffect(() => {
     if (stored && !c) {
@@ -53,7 +55,7 @@ export default function ChampionshipPage({ id }: { id: string }) {
     <>
       <Header title={c.name || 'Campionato'} back="/campionati" />
       <Page>
-        <div className="form">
+        <fieldset className="form plain" disabled={!canManageChampionship(me, c)}>
           <label className="field">
             <span>Nome</span>
             <input value={c.name} onChange={(e) => change({ name: e.target.value })} />
@@ -138,8 +140,16 @@ export default function ChampionshipPage({ id }: { id: string }) {
             <p className="hint small">
               A parità di punti: differenza punti partita, poi differenza legs, poi legs vinte.
             </p>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={!!c.onlyValidated}
+                onChange={(e) => change({ onlyValidated: e.target.checked })}
+              />
+              Conta solo le partite convalidate dall'organizzatore
+            </label>
           </fieldset>
-        </div>
+        </fieldset>
 
         <h2>Squadre iscritte ({teams.length})</h2>
         {teams.length === 0 && <Empty>Nessuna squadra iscritta.</Empty>}
@@ -156,15 +166,19 @@ export default function ChampionshipPage({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-        <a className="btn block" href="#/squadre" onClick={() => rememberChampionship(id)}>
-          + Iscrivi una squadra
-        </a>
+        {canManageChampionship(me, c) && (
+          <a className="btn block" href="#/squadre" onClick={() => rememberChampionship(id)}>
+            + Iscrivi una squadra
+          </a>
+        )}
         <a className="btn block spaced" href="#/classifiche" onClick={() => rememberChampionship(id)}>
           🏆 Classifiche
         </a>
-        <button className="btn danger block spaced" onClick={remove}>
-          Elimina campionato
-        </button>
+        {canManageAll(me) && (
+          <button className="btn danger block spaced" onClick={remove}>
+            Elimina campionato
+          </button>
+        )}
       </Page>
     </>
   );

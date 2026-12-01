@@ -1,10 +1,12 @@
 import type { Match, SideKey } from '../../domain/types';
 import { emptyLineup } from '../../domain/rules';
-import { useChampionships, useTeams } from '../../hooks';
+import { useChampionships, useCurrentUser, useTeams, useUsers } from '../../hooks';
 import type { UpdateMatch } from '../MatchPage';
 
 export default function InfoTab({ match, update }: { match: Match; update: UpdateMatch }) {
   const allTeams = useTeams() ?? [];
+  const me = useCurrentUser();
+  const users = useUsers() ?? [];
   const championships = useChampionships() ?? [];
   const champ = championships.find((c) => c.id === match.championshipId);
   // solo le squadre del campionato (e del girone, se indicato)
@@ -13,7 +15,10 @@ export default function InfoTab({ match, update }: { match: Match; update: Updat
   );
 
   function setChampionship(id: string) {
-    if ((match.A.teamId || match.B.teamId) && !confirm('Cambiando campionato verranno tolte le squadre scelte. Continuare?'))
+    if (
+      (match.A.teamId || match.B.teamId) &&
+      !confirm('Cambiando campionato verranno tolte le squadre scelte. Continuare?')
+    )
       return;
     const c = championships.find((x) => x.id === id);
     update((m) => {
@@ -33,10 +38,22 @@ export default function InfoTab({ match, update }: { match: Match; update: Updat
 
   function setTeam(side: SideKey, teamId: string) {
     const s = match[side];
-    const hasLineup = [...s.lineup.singoli, ...s.lineup.doppi.flat(), ...s.lineup.team, ...s.lineup.riserve].some(Boolean);
+    const hasLineup = [...s.lineup.singoli, ...s.lineup.doppi.flat(), ...s.lineup.team, ...s.lineup.riserve].some(
+      Boolean,
+    );
     if (hasLineup && !confirm('Cambiando squadra la formazione verrà azzerata. Continuare?')) return;
     const team = teams.find((t) => t.id === teamId);
+    // un capitano deve sempre avere la propria squadra in partita
+    if (me?.role === 'capitano') {
+      const otherSide = match[side === 'A' ? 'B' : 'A'].teamId;
+      if (teamId !== me.teamId && otherSide !== me.teamId) {
+        alert('Come capitano puoi creare solo partite della tua squadra: sceglila prima.');
+        return;
+      }
+    }
+    const captainUser = users.find((u) => u.role === 'capitano' && u.teamId === teamId);
     update((m) => {
+      m[side].captain = captainUser?.name ?? '';
       if (team?.girone && !m.girone) m.girone = team.girone;
       m[side].teamId = team?.id ?? null;
       m[side].teamName = team?.name ?? '';

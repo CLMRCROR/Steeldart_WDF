@@ -181,11 +181,9 @@ export function validateSide(
   }
 
   // riserve
-  const titolari = new Set<PlayerId>([
-    ...lineup.singoli,
-    ...lineup.doppi.flat(),
-    ...lineup.team,
-  ].filter((p): p is PlayerId => !!p));
+  const titolari = new Set<PlayerId>(
+    [...lineup.singoli, ...lineup.doppi.flat(), ...lineup.team].filter((p): p is PlayerId => !!p),
+  );
   const riserve = lineup.riserve.filter((p): p is PlayerId => !!p);
   if (riserve.length === 2 && riserve[0] === riserve[1]) {
     issues.push({ level: 'error', message: 'Le due riserve sono lo stesso giocatore' });

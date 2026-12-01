@@ -1,6 +1,7 @@
 import { gamePlayers, gameSlot, gameWinner, matchTotals, slotLabel } from '../../domain/rules';
 import type { Block, Game, Match } from '../../domain/types';
 import { usePlayerNames } from '../../hooks';
+import { fmtWhen } from './ApprovalPanel';
 
 /** Riproduzione del foglio partita ufficiale, stampabile / salvabile in PDF */
 export default function SheetTab({ match }: { match: Match }) {
@@ -62,10 +63,16 @@ export default function SheetTab({ match }: { match: Match }) {
             {games('singoli').map((g) => (
               <tr key={g.id}>
                 <th>Singolo</th>
-                <td>{names(g, 'A')[0]}{subMark(g, 'A')}</td>
+                <td>
+                  {names(g, 'A')[0]}
+                  {subMark(g, 'A')}
+                </td>
                 <td className={cls(g, 'A')}>{legs(g, 'A')}</td>
                 <td className={cls(g, 'B')}>{legs(g, 'B')}</td>
-                <td>{names(g, 'B')[0]}{subMark(g, 'B')}</td>
+                <td>
+                  {names(g, 'B')[0]}
+                  {subMark(g, 'B')}
+                </td>
                 <th>Singolo</th>
               </tr>
             ))}
@@ -120,10 +127,16 @@ export default function SheetTab({ match }: { match: Match }) {
             {games('team').map((g) => (
               <tr key={g.id} className="team-game">
                 <th>{slotLabel('A', gameSlot(g, 'A'))}</th>
-                <td>{names(g, 'A')[0]}{subMark(g, 'A')}</td>
+                <td>
+                  {names(g, 'A')[0]}
+                  {subMark(g, 'A')}
+                </td>
                 <td className={cls(g, 'A')}>{legs(g, 'A')}</td>
                 <td className={cls(g, 'B')}>{legs(g, 'B')}</td>
-                <td>{names(g, 'B')[0]}{subMark(g, 'B')}</td>
+                <td>
+                  {names(g, 'B')[0]}
+                  {subMark(g, 'B')}
+                </td>
                 <th>{slotLabel('B', gameSlot(g, 'B'))}</th>
               </tr>
             ))}
@@ -163,15 +176,25 @@ export default function SheetTab({ match }: { match: Match }) {
               </tr>
             ))}
             <tr className="captains">
-              <td colSpan={3}>
-                <div>IL CAPITANO</div>
-                <div className="sign">{match.A.captain}</div>
-              </td>
-              <td colSpan={3}>
-                <div>IL CAPITANO</div>
-                <div className="sign">{match.B.captain}</div>
-              </td>
+              {(['A', 'B'] as const).map((side) => (
+                <td colSpan={3} key={side}>
+                  <div>IL CAPITANO</div>
+                  <div className="sign">{match[side].captain}</div>
+                  {match.approval?.[side] && (
+                    <div className="digital">
+                      ✓ Confermato digitalmente da {match.approval[side]!.name} il {fmtWhen(match.approval[side]!.at)}
+                    </div>
+                  )}
+                </td>
+              ))}
             </tr>
+            {match.approval?.validated && (
+              <tr className="captains">
+                <td colSpan={6} className="digital">
+                  ✓ Risultato convalidato da {match.approval.validated.name} il {fmtWhen(match.approval.validated.at)}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
         {hasSubs && <p className="footnote">* giocatore entrato come riserva</p>}

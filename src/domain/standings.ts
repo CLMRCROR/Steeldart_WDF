@@ -1,5 +1,6 @@
 import type { Championship, Match, PlayerId, Team } from './types';
 import { matchTotals } from './rules';
+import { isOfficial } from './approval';
 import { average, checkoutPct, collectStats, type PlayerStats, type StatsFilter } from './stats';
 
 // ---------------------------------------------------------------------------
@@ -24,11 +25,14 @@ export interface TeamRow {
 
 /** Partite concluse di un campionato (eventualmente di un solo girone) */
 export function championshipMatches(c: Championship, matches: Match[], teams: Team[], girone?: string): Match[] {
-  const inGirone = new Set(teams.filter((t) => t.championshipId === c.id && (!girone || t.girone === girone)).map((t) => t.id));
+  const inGirone = new Set(
+    teams.filter((t) => t.championshipId === c.id && (!girone || t.girone === girone)).map((t) => t.id),
+  );
   return matches.filter(
     (m) =>
       !m.deleted &&
       m.championshipId === c.id &&
+      (!c.onlyValidated || isOfficial(m)) &&
       (!girone || (m.A.teamId && inGirone.has(m.A.teamId) && m.B.teamId && inGirone.has(m.B.teamId))),
   );
 }
@@ -125,10 +129,17 @@ export function playerStandings(
   c: Championship,
   teams: Team[],
   matches: Match[],
-  opts: StatsFilter & { girone?: string; sort: PlayerSort; minGames?: number; teamOf: (p: PlayerId) => string | undefined },
+  opts: StatsFilter & {
+    girone?: string;
+    sort: PlayerSort;
+    minGames?: number;
+    teamOf: (p: PlayerId) => string | undefined;
+  },
 ): PlayerStats[] {
   const ms = championshipMatches(c, matches, teams, opts.girone);
-  const allowed = new Set(teams.filter((t) => t.championshipId === c.id && (!opts.girone || t.girone === opts.girone)).map((t) => t.id));
+  const allowed = new Set(
+    teams.filter((t) => t.championshipId === c.id && (!opts.girone || t.girone === opts.girone)).map((t) => t.id),
+  );
   const stats = collectStats(ms, { block: opts.block });
   const rows = [...stats.values()].filter((s) => {
     const team = opts.teamOf(s.playerId);
